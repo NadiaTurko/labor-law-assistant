@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { extractLawPage } from "../src/lib/laws/extract";
 import { isAmendmentHistory, parseLaw } from "../src/lib/laws/parse";
 
-const page = extractLawPage(readFileSync("tests/fixtures/kzpp-excerpt.html", "utf8"));
+const page = extractLawPage(readFileSync("tests/fixtures/kzpp-excerpt.html"));
 const { units, removed } = parseLaw(page.paragraphs);
 const unit = (key: string) => units.find((candidate) => candidate.key === key)!;
 
@@ -13,7 +13,7 @@ describe("extractLawPage", () => {
   });
 
   it("відмовляється від сторінки без дати редакції", () => {
-    expect(() => extractLawPage("<title>Вхід</title>")).toThrow("дату редакції");
+    expect(() => extractLawPage(Buffer.from("<title>Вхід</title>"))).toThrow("дату редакції");
   });
 });
 

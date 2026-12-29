@@ -15,8 +15,9 @@ export interface LawPage {
 export const normalizeText = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** Перетворює сторінку «Текст для друку» із zakon.rada.gov.ua на список абзаців. */
-export function extractLawPage(html: string): LawPage {
-  const $ = cheerio.load(html);
+export function extractLawPage(html: Buffer): LawPage {
+  // Буфер, а не рядок: кодування визначає сама сторінка, а не ми.
+  const $ = cheerio.loadBuffer(html);
 
   const revision = $("title").text().match(/редакція від (\d{2})\.(\d{2})\.(\d{4})/);
   if (!revision) {

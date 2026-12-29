@@ -5,7 +5,7 @@ import { parseLaw } from "../src/lib/laws/parse";
 import { getLaw } from "../src/lib/laws/registry";
 
 const law = getLaw(process.argv[2] ?? "kzpp");
-const { revisionDate, paragraphs } = extractLawPage(await readFile(`data/raw/${law.slug}.html`, "utf8"));
+const { revisionDate, paragraphs } = extractLawPage(await readFile(`data/raw/${law.slug}.html`));
 const { units, removed } = parseLaw(paragraphs);
 const chunks = chunkUnits(units);
 

@@ -46,7 +46,7 @@ docker run -d --name labor-law-db -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e 
 npm install
 cp .env.example .env.local   # впишіть DATABASE_URL
 
-npm run laws:fetch           # завантажити КЗпП
+# збережіть сторінку КЗпП як data/raw/kzpp.html, див. нижче
 npm run laws:parse           # → data/parsed/kzpp.json
 npm run db:migrate
 npm run db:load
@@ -54,7 +54,7 @@ npm run db:load
 npm run dev                  # http://localhost:3000
 ```
 
-Якщо `laws:fetch` не спрацює, відкрийте [текст для друку](https://zakon.rada.gov.ua/laws/show/322-08/print) у браузері та збережіть сторінку як `data/raw/kzpp.html`.
+**Де взяти КЗпП.** Відкрийте [текст для друку](https://zakon.rada.gov.ua/laws/show/322-08/print) у браузері, натисніть Cmd+S (Ctrl+S), виберіть «лише HTML» і збережіть як `data/raw/kzpp.html`. Команда `npm run laws:fetch` робить те саме автоматично, але сайт Ради може відхилити скрипт захистом від ботів. Для автооновлення доведеться знайти дозволене джерело, найперше перевірити портал відкритих даних Ради.
 
 ## Перевірки
 
