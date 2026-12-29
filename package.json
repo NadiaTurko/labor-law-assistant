@@ -14,7 +14,8 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "db:load": "tsx --env-file-if-exists=.env.local scripts/load-law.ts",
     "db:embed": "tsx --env-file-if-exists=.env.local scripts/embed.ts",
-    "search": "tsx --env-file-if-exists=.env.local scripts/search.ts"
+    "search": "tsx --env-file-if-exists=.env.local scripts/search.ts",
+    "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
