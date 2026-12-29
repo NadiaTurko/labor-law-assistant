@@ -7,7 +7,7 @@ RAG-застосунок: людина питає «Скільки днів ві
 ## Стан
 
 - [x] Парсер КЗпП за статтями, схема бази, завантаження з версіями редакцій
-- [ ] Embeddings (voyage-4) і векторний пошук
+- [x] Скрипти для embeddings (voyage-4) і векторного пошуку
 - [ ] 40–50 тестових питань і перший замір Recall@5
 - [ ] Чат із цитатами на Claude API
 - [ ] Гібридний пошук і rerank, після кожної зміни новий замір
@@ -16,7 +16,7 @@ RAG-застосунок: людина питає «Скільки днів ві
 ## Як це працює
 
 ```
-zakon.rada.gov.ua → fetch → parse → chunk → Postgres (+ pgvector)
+zakon.rada.gov.ua → fetch → parse → chunk → Postgres (+ pgvector) → embed → search
 ```
 
 | Крок | Код | Що робить |
@@ -25,6 +25,8 @@ zakon.rada.gov.ua → fetch → parse → chunk → Postgres (+ pgvector)
 | parse | `src/lib/laws/parse.ts` | ділить закон на статті, відсіює виключені |
 | chunk | `src/lib/laws/chunk.ts` | ділить довгі статті між абзацами, до 2000 символів |
 | load | `src/lib/db/load.ts` | додає нові фрагменти й закриває застарілі |
+| embed | `src/lib/search/embed-chunks.ts` | рахує вектори лише для нових фрагментів |
+| search | `src/lib/search/vector.ts` | шукає найближчі за змістом статті |
 
 ### Рішення, які варто знати
 
@@ -44,12 +46,15 @@ docker run -d --name labor-law-db -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e 
 
 ```bash
 npm install
-cp .env.example .env.local   # впишіть DATABASE_URL
+cp .env.example .env.local   # впишіть DATABASE_URL і VOYAGE_API_KEY
 
 # збережіть сторінку КЗпП як data/raw/kzpp.html, див. нижче
 npm run laws:parse           # → data/parsed/kzpp.json
 npm run db:migrate
 npm run db:load
+npm run db:embed             # вектори; якщо перервали, запустіть ще раз
+
+npm run search -- "скільки днів відпустки мені належить"
 
 npm run dev                  # http://localhost:3000
 ```
@@ -62,4 +67,10 @@ npm run dev                  # http://localhost:3000
 npm test
 npm run typecheck
 npm run lint
+```
+
+Тест бази запускається, лише якщо задати `TEST_DATABASE_URL`. Він створює окрему базу й видаляє її після себе:
+
+```bash
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres npm test
 ```
