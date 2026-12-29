@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { batchByChars } from "../src/lib/search/embed-chunks";
-import { embed } from "../src/lib/search/voyage";
+import { embed, rerank } from "../src/lib/search/voyage";
 
 const ok = (vectors: number[][]) =>
   Response.json({
@@ -40,4 +40,12 @@ describe("batchByChars", () => {
     expect(batchByChars([4, 4, 4, 20, 1], (n) => n, 10)).toEqual([[4, 4], [4], [20], [1]]);
     expect(batchByChars([], () => 1)).toEqual([]);
   });
+});
+
+it("rerank повертає індекси за спаданням доречності", async () => {
+  const data = [0.2, 0.9, 0.5].map((relevance_score, index) => ({ index, relevance_score }));
+  const fetch = vi.fn(async () => Response.json({ data }));
+  expect(await rerank("питання", ["а", "б", "в"], { apiKey: "test", fetch })).toEqual([1, 2, 0]);
+  expect(await rerank("питання", [], { apiKey: "test", fetch })).toEqual([]);
+  expect(fetch).toHaveBeenCalledOnce();
 });

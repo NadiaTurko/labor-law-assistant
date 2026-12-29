@@ -46,4 +46,5 @@ next-env.d.ts
 # завантажені сторінки та результат парсингу відтворюються скриптами
 /data/raw/*
 /data/parsed/*
+/data/cache/
 !.gitkeep

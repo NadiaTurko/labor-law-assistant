@@ -1,11 +1,11 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { MARTIAL_LAW_UNTIL, parseAnswer, systemPrompt, toDocument } from "../src/lib/chat/answer";
-import type { SearchHit } from "../src/lib/search/vector";
+import type { SearchHit } from "../src/lib/search/hit";
 
 const hit = (unitKey: string, chunkId = unitKey): SearchHit => ({
   chunkId, unitKey, lawTitle: "КЗпП", label: `Стаття ${unitKey}`, title: "Назва",
-  content: "Перший абзац.\nДругий абзац.", url: `https://example.test/#${unitKey}`, similarity: 1,
+  content: "Перший абзац.\nДругий абзац.", url: `https://example.test/#${unitKey}`,
 });
 
 const text = (value: string, ...documents: number[]) => ({

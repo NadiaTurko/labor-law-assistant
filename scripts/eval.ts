@@ -1,42 +1,41 @@
-import type { Client } from "pg";
 import { withDb } from "../src/lib/db/client";
+import { cached } from "../src/lib/eval/cache";
 import { mean, recall, reciprocalRank } from "../src/lib/eval/metrics";
 import { loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
-import { searchByKeywords } from "../src/lib/search/keywords";
-import { searchByVector } from "../src/lib/search/vector";
-import { embed } from "../src/lib/search/voyage";
+import { isSearchMethod, SEARCH_METHODS } from "../src/lib/search/methods";
+import { embed, EMBEDDING_MODEL, rerank, RERANK_MODEL } from "../src/lib/search/voyage";
 
 const TOP = 5;
 
-type Search = (db: Client, questions: EvalQuestion[]) => Promise<{ unitKey: string }[][]>;
-
-const each =
-  (search: (db: Client, question: string) => Promise<{ unitKey: string }[]>): Search =>
-  async (db, questions) => {
-    const results = [];
-    for (const { question } of questions) results.push(await search(db, question));
-    return results;
-  };
-
-const METHODS: Record<string, Search> = {
-  "keywords-all": each((db, question) => searchByKeywords(db, question, "all", TOP)),
-  "keywords-any": each((db, question) => searchByKeywords(db, question, "any", TOP)),
-  vector: async (db, questions) => {
-    const { embeddings } = await embed(questions.map((q) => q.question), { inputType: "query" });
-    const results = [];
-    for (const embedding of embeddings) results.push(await searchByVector(db, embedding, TOP));
-    return results;
-  },
-};
-
-const method = process.argv[2];
-if (!METHODS[method]) {
-  console.error(`Вкажіть метод: ${Object.keys(METHODS).join(", ")}`);
+const methods = process.argv.slice(2);
+if (methods.length === 0 || !methods.every(isSearchMethod)) {
+  console.error(`Вкажіть один чи кілька методів: ${Object.keys(SEARCH_METHODS).join(", ")}`);
   process.exit(1);
 }
 
 // Питання без відповіді в законі перевіряють відмову чату, а не пошук.
 const questions = (await loadQuestions()).filter((q) => q.type !== "refusal");
+
+const onRetry = (status: number, waitMs: number) =>
+  console.log(`  Voyage відповів ${status}, чекаю ${waitMs / 1000} с…`);
+
+// Усі питання одним запитом, але лише якщо вектори комусь потрібні.
+const loadEmbeddings = () => {
+  const texts = questions.map((q) => q.question);
+  return cached(["embed", EMBEDDING_MODEL, texts], async () => {
+    const { embeddings } = await embed(texts, { inputType: "query", onRetry });
+    return embeddings;
+  });
+};
+let embeddings: Promise<number[][]> | undefined;
+const embedQuery = async (question: string) => {
+  embeddings ??= loadEmbeddings();
+  return (await embeddings)[questions.findIndex((q) => q.question === question)];
+};
+const cachedRerank = (question: string, documents: string[]) =>
+  cached(["rerank", RERANK_MODEL, question, documents], () => rerank(question, documents, { onRetry }));
+
+const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
 
 await withDb(async (db) => {
   for (const { id, articles, evidence } of questions) {
@@ -47,23 +46,32 @@ await withDb(async (db) => {
     if (rows.length === 0) throw new Error(`Питання ${id}: уривка немає в статті ${articles.join(", ")}. Закон змінився?`);
   }
 
-  const results = await METHODS[method](db, questions);
-  const scored = questions.map((q, i) => {
-    const found = results[i].map((hit) => hit.unitKey);
-    return { ...q, found, recall: recall(q.articles, found), rank: reciprocalRank(q.articles, found) };
-  });
+  const summary: Record<string, Record<string, string>> = {};
+  for (const method of methods.filter(isSearchMethod)) {
+    const scored: (EvalQuestion & { found: string[]; recall: number; rank: number })[] = [];
+    for (const q of questions) {
+      const hits = await SEARCH_METHODS[method]({
+        db, question: q.question, limit: TOP, embedQuery, rerank: cachedRerank,
+      });
+      const found = hits.map((hit) => hit.unitKey);
+      scored.push({ ...q, found, recall: recall(q.articles, found), rank: reciprocalRank(q.articles, found) });
+      if (method.endsWith("rerank") && scored.length % 10 === 0) console.log(`  ${method}: ${scored.length} з ${questions.length}`);
+    }
 
-  const row = (name: string, items: typeof scored) => ({
-    питання: name,
-    кількість: items.length,
-    [`Recall@${TOP}`]: `${(mean(items.map((q) => q.recall)) * 100).toFixed(0)}%`,
-    MRR: mean(items.map((q) => q.rank)).toFixed(2),
-  });
-  const types = [...new Set(scored.map((q) => q.type))];
-  console.log(`Метод: ${method}`);
-  console.table([...types.map((type) => row(type, scored.filter((q) => q.type === type))), row("усі", scored)]);
+    const recallOf = (type: string) => percent(mean(scored.filter((q) => q.type === type).map((q) => q.recall)));
+    summary[method] = {
+      [`Recall@${TOP}`]: percent(mean(scored.map((q) => q.recall))),
+      MRR: mean(scored.map((q) => q.rank)).toFixed(2),
+      "словами закону": recallOf("direct"),
+      "як питають люди": recallOf("everyday"),
+      "воєнний стан": recallOf("martial-law"),
+    };
 
-  for (const q of scored.filter((item) => item.recall < 1)) {
-    console.log(`✗ ${q.id}. ${q.question} Треба: ${q.articles.join(", ")}. Знайдено: ${q.found.join(", ") || "нічого"}`);
+    console.log(`\n${method}`);
+    for (const q of scored.filter((item) => item.recall < 1)) {
+      console.log(`✗ ${q.id}. ${q.question} Треба: ${q.articles.join(", ")}. Знайдено: ${q.found.join(", ") || "нічого"}`);
+    }
   }
+  console.log();
+  console.table(summary);
 });

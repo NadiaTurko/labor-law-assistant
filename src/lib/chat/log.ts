@@ -1,5 +1,5 @@
 import type { Queryable } from "../db/client";
-import type { SearchHit } from "../search/vector";
+import type { SearchHit } from "../search/hit";
 import type { Answer } from "./answer";
 
 export async function logQuery(db: Queryable, question: string, hits: SearchHit[], answer: Answer, latencyMs: number) {

@@ -2,7 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { answerQuestion, chatModel, type Answer } from "../src/lib/chat/answer";
 import { withDb } from "../src/lib/db/client";
 import { loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
-import { searchByVector, type SearchHit } from "../src/lib/search/vector";
+import type { SearchHit } from "../src/lib/search/hit";
+import { searchByVector } from "../src/lib/search/vector";
 import { embed } from "../src/lib/search/voyage";
 
 const CONCURRENCY = 5;

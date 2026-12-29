@@ -6,6 +6,8 @@ import { chunkUnits } from "../src/lib/laws/chunk";
 import type { LawUnit } from "../src/lib/laws/parse";
 import { LAWS } from "../src/lib/laws/registry";
 import { embedPendingChunks } from "../src/lib/search/embed-chunks";
+import { searchByStems } from "../src/lib/search/keywords";
+import { SEARCH_METHODS } from "../src/lib/search/methods";
 import { searchByVector } from "../src/lib/search/vector";
 import { EMBEDDING_DIMENSIONS } from "../src/lib/search/voyage";
 
@@ -72,6 +74,17 @@ describe.skipIf(!adminUrl)("база даних", () => {
     const [updated] = await searchByVector(db, vectorFor("відпустка"), 5);
     expect(updated.content).toContain("28 днів");
     expect(await searchByVector(db, vectorFor("відпустка"), 5)).toHaveLength(2);
+
+    expect((await searchByStems(db, "скільки днів відпустки?")).map((h) => h.unitKey)).toEqual(["75"]);
+    expect(await searchByStems(db, "чи я")).toEqual([]);
+
+    // «Rerank» перевертає порядок, а гібридний пошук дає йому обидва фрагменти.
+    const reversed = await SEARCH_METHODS["hybrid-rerank"]({
+      db, question: "відпустка", limit: 1,
+      embedQuery: async () => vectorFor("відпустка"),
+      rerank: async (_, documents) => documents.map((_text, i) => i).reverse(),
+    });
+    expect(reversed.map((h) => h.unitKey)).toEqual(["40"]);
 
     await expect(load("2026-01-01", units)).rejects.toThrow("новіша редакція");
   });

@@ -1,5 +1,5 @@
 import type Anthropic from "@anthropic-ai/sdk";
-import type { SearchHit } from "../search/vector";
+import type { SearchHit } from "../search/hit";
 
 /** Дешева модель для розробки. Для демо: ANTHROPIC_MODEL=claude-sonnet-5-6. */
 export const chatModel = () => process.env.ANTHROPIC_MODEL || "claude-haiku-5-5";
