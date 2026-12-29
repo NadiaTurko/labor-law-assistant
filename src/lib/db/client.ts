@@ -1,12 +1,24 @@
-import { Client } from "pg";
+import { Client, Pool, type ClientBase } from "pg";
 
-/** Для скриптів. Чат на етапі 4 матиме власний пул з'єднань. */
-export async function withDb<T>(run: (db: Client) => Promise<T>): Promise<T> {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
+/** Підходить і окреме з'єднання скрипта, і пул сервера. */
+export type Queryable = Pick<ClientBase | Pool, "query">;
+
+function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
     throw new Error("Не задано DATABASE_URL. Скопіюйте .env.example у .env.local і впишіть адресу бази.");
   }
-  const db = new Client({ connectionString });
+  return url;
+}
+
+let pool: Pool | undefined;
+
+/** Для сервера: з'єднання створюються під час першого запиту, а не збірки. */
+export const getPool = () => (pool ??= new Pool({ connectionString: databaseUrl(), max: 5 }));
+
+/** Для скриптів: одне з'єднання, яке закривається після роботи. */
+export async function withDb<T>(run: (db: Client) => Promise<T>): Promise<T> {
+  const db = new Client({ connectionString: databaseUrl() });
   await db.connect();
   try {
     return await run(db);

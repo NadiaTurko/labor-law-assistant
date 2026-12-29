@@ -1,4 +1,4 @@
-import type { Client } from "pg";
+import type { Queryable } from "../db/client";
 import { toVector } from "./embed-chunks";
 
 export interface SearchHit {
@@ -14,7 +14,7 @@ export interface SearchHit {
   similarity: number;
 }
 
-export async function searchByVector(db: Client, queryEmbedding: number[], limit = 5): Promise<SearchHit[]> {
+export async function searchByVector(db: Queryable, queryEmbedding: number[], limit = 5): Promise<SearchHit[]> {
   const { rows } = await db.query<SearchHit>(
     `select c.id as "chunkId", l.title as "lawTitle", c.unit_key as "unitKey", c.label, c.title, c.content,
             l.source_url || coalesce('#' || c.anchor, '') as url, m.similarity
