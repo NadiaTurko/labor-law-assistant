@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { answerQuestion, chatModel, type Answer } from "../src/lib/chat/answer";
 import { withDb } from "../src/lib/db/client";
+import { mean } from "../src/lib/eval/metrics";
 import { loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
+import { saveResults, today, type AnswersResult } from "../src/lib/eval/results";
 import type { SearchHit } from "../src/lib/search/hit";
 import { searchByVector } from "../src/lib/search/vector";
 import { embed } from "../src/lib/search/voyage";
@@ -30,13 +32,28 @@ const unanswerable = results.filter(({ question }) => question.type === "refusal
 const citesExpected = ({ question, answer }: (typeof results)[number]) =>
   answer.sources.some((source) => question.articles.includes(source.unitKey));
 
+const costs = results.flatMap(({ answer }) => answer.usage.costUsd ?? []);
+const summary: AnswersResult = {
+  measuredAt: today(),
+  model: chatModel(),
+  answerable: answerable.length,
+  citedExpected: answerable.filter(citesExpected).length,
+  wronglyRefused: answerable.filter(({ answer }) => answer.refused).length,
+  unanswerable: unanswerable.length,
+  rightlyRefused: unanswerable.filter(({ answer }) => answer.refused).length,
+  meanInputTokens: Math.round(mean(results.map(({ answer }) => answer.usage.inputTokens))),
+  meanOutputTokens: Math.round(mean(results.map(({ answer }) => answer.usage.outputTokens))),
+  meanCostUsd: costs.length === results.length ? mean(costs) : null,
+};
+
 const share = (count: number, total: number) => `${count} з ${total} (${Math.round((count / total) * 100)}%)`;
-console.log(`\nМодель: ${chatModel()}`);
+console.log(`\nМодель: ${summary.model}`);
 console.table({
-  "Цитує правильну статтю": share(answerable.filter(citesExpected).length, answerable.length),
-  "Даремно відмовив": share(answerable.filter(({ answer }) => answer.refused).length, answerable.length),
-  "Чесно відмовив": share(unanswerable.filter(({ answer }) => answer.refused).length, unanswerable.length),
-  "Вартість усіх питань": `$${results.reduce((sum, { answer }) => sum + (answer.usage.costUsd ?? 0), 0).toFixed(4)}`,
+  "Цитує правильну статтю": share(summary.citedExpected, summary.answerable),
+  "Даремно відмовив": share(summary.wronglyRefused, summary.answerable),
+  "Чесно відмовив": share(summary.rightlyRefused, summary.unanswerable),
+  "Токенів на відповідь": `${summary.meanInputTokens} на вході, ${summary.meanOutputTokens} на виході`,
+  "Вартість відповіді": summary.meanCostUsd === null ? "невідома" : `$${summary.meanCostUsd.toFixed(5)}`,
 });
 
 for (const result of results) {
@@ -46,3 +63,7 @@ for (const result of results) {
   const got = answer.refused ? "відмова" : `цитує ${answer.sources.map((s) => s.unitKey).join(", ")}`;
   console.log(`✗ ${question.id}. ${question.question} Треба: ${question.articles.join(", ") || "відмова"}. Маємо: ${got}`);
 }
+
+await saveResults((saved) => {
+  saved.answers = summary;
+});

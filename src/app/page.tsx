@@ -1,67 +1,10 @@
-import Link from "next/link";
-
 import { Chat } from "./chat";
+import { Shell } from "./shell";
 
 export default function Home() {
   return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/" aria-label="Право на праці — головна">
-          <span className="brand__mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M12 3v18M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7ZM5 21h14" />
-            </svg>
-          </span>
-          <span>
-            <strong>Право на праці</strong>
-            <small>Інтелектуальний помічник</small>
-          </span>
-        </Link>
-
-        <div className="sidebar__intro">
-          <span className="eyebrow">НАВЧАЛЬНИЙ RAG-ПРОЄКТ</span>
-          <h2>Закон зрозумілою мовою</h2>
-          <p>
-            Семантичний пошук по тексту Кодексу законів про працю України.
-            Кожна відповідь має посилання на первинне джерело.
-          </p>
-        </div>
-
-        <div className="pipeline">
-          <div className="pipeline__label">ЯК ПРАЦЮЄ ПОШУК</div>
-          <ol>
-            <li><span>01</span><div><strong>Розуміємо запит</strong><small>Питання людською мовою</small></div></li>
-            <li><span>02</span><div><strong>Шукаємо норму</strong><small>Вектори + текст закону</small></div></li>
-            <li><span>03</span><div><strong>Підтверджуємо джерелом</strong><small>Цитата зі статті КЗпП</small></div></li>
-          </ol>
-        </div>
-
-        <div className="sidebar__footer">
-          <span className="disclaimer-icon">i</span>
-          <p>
-            Це навчальний асистент, а не юридична консультація.
-            Для складних випадків звертайтеся до фахівця.
-          </p>
-        </div>
-      </aside>
-
-      <div className="main-area">
-        <header className="topbar">
-          <div className="topbar__project">
-            <span className="topbar__dot" />
-            <span>КЗпП України</span>
-            <span className="topbar__divider">/</span>
-            <strong>Чат з законодавством</strong>
-          </div>
-          <a href="https://zakon.rada.gov.ua/laws/show/322-08" target="_blank" rel="noreferrer">
-            Відкрити текст закону
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M15 3h6v6M10 14 21 3M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" />
-            </svg>
-          </a>
-        </header>
-        <Chat />
-      </div>
-    </main>
+    <Shell title="Чат з законодавством" nav={{ href: "/quality", label: "Якість у цифрах" }}>
+      <Chat />
+    </Shell>
   );
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { recall, reciprocalRank } from "../src/lib/eval/metrics";
+import { median, p95, recall, reciprocalRank } from "../src/lib/eval/metrics";
 import { loadQuestions } from "../src/lib/eval/questions";
+import { timed } from "../src/lib/eval/timing";
+import { VoyageError } from "../src/lib/search/voyage";
 
 describe("метрики", () => {
   it("recall рахує частку знайдених статей", () => {
@@ -13,6 +15,13 @@ describe("метрики", () => {
     expect(reciprocalRank(["75"], ["1", "2", "75", "75"])).toBeCloseTo(1 / 3);
     expect(reciprocalRank(["75"], ["1"])).toBe(0);
   });
+
+  it("медіана та p95 не залежать від порядку", () => {
+    expect(median([30, 10, 20])).toBe(20);
+    expect(median([40, 10, 20, 30])).toBe(25);
+    expect(p95(Array.from({ length: 20 }, (_, i) => 20 - i))).toBe(19);
+    expect(p95([7])).toBe(7);
+  });
 });
 
 it("набір питань узгоджений", async () => {
@@ -22,4 +31,28 @@ it("набір питань узгоджений", async () => {
     expect(q.articles.length > 0, `питання ${q.id}`).toBe(q.type !== "refusal");
     expect(Boolean(q.evidence), `питання ${q.id}`).toBe(q.type !== "refusal");
   }
+});
+
+describe("timed", () => {
+  it("не рахує очікування через ліміт", async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const { value, ms } = await timed(
+      async () => {
+        if (++calls === 1) {
+          await new Promise((resolve) => setTimeout(resolve, 80));
+          throw new VoyageError(429, "");
+        }
+        return "ок";
+      },
+      { sleep: async (wait) => void waits.push(wait) },
+    );
+    expect(value).toBe("ок");
+    expect(waits).toEqual([60_000]);
+    expect(ms).toBeLessThan(50);
+  });
+
+  it("не повторює інших помилок", async () => {
+    await expect(timed(async () => { throw new VoyageError(401, ""); })).rejects.toThrow("401");
+  });
 });

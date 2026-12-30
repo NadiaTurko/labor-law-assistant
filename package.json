@@ -16,6 +16,7 @@
     "db:embed": "tsx --env-file-if-exists=.env.local scripts/embed.ts",
     "search": "tsx --env-file-if-exists=.env.local scripts/search.ts",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
+    "eval:speed": "tsx --env-file-if-exists=.env.local scripts/eval-speed.ts",
     "eval:answers": "tsx --env-file-if-exists=.env.local scripts/eval-answers.ts"
   },
   "dependencies": {

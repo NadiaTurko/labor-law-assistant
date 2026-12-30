@@ -1,0 +1,111 @@
+{
+  "search": {
+    "vector": {
+      "measuredAt": "2026-12-29",
+      "questions": 43,
+      "recallAt5": 0.9534883720930233,
+      "hitAt1": null,
+      "mrr": 0.85,
+      "recallByType": {
+        "direct": {
+          "questions": 12,
+          "recallAt5": 1
+        },
+        "everyday": {
+          "questions": 27,
+          "recallAt5": 0.9259259259259259
+        },
+        "martial-law": {
+          "questions": 4,
+          "recallAt5": 1
+        }
+      }
+    },
+    "hybrid": {
+      "measuredAt": "2026-12-29",
+      "questions": 43,
+      "recallAt5": 0.8604651162790697,
+      "hitAt1": null,
+      "mrr": 0.66,
+      "recallByType": {
+        "direct": {
+          "questions": 12,
+          "recallAt5": 1
+        },
+        "everyday": {
+          "questions": 27,
+          "recallAt5": 0.8518518518518519
+        },
+        "martial-law": {
+          "questions": 4,
+          "recallAt5": 0.5
+        }
+      }
+    },
+    "keywords-all": {
+      "measuredAt": "2026-12-30",
+      "questions": 43,
+      "recallAt5": 0.046511627906976744,
+      "hitAt1": 0.046511627906976744,
+      "mrr": 0.046511627906976744,
+      "recallByType": {
+        "direct": {
+          "questions": 12,
+          "recallAt5": 0.16666666666666666
+        },
+        "everyday": {
+          "questions": 27,
+          "recallAt5": 0
+        },
+        "martial-law": {
+          "questions": 4,
+          "recallAt5": 0
+        }
+      }
+    },
+    "keywords-any": {
+      "measuredAt": "2026-12-30",
+      "questions": 43,
+      "recallAt5": 0.27906976744186046,
+      "hitAt1": 0.16279069767441862,
+      "mrr": 0.20930232558139536,
+      "recallByType": {
+        "direct": {
+          "questions": 12,
+          "recallAt5": 0.5
+        },
+        "everyday": {
+          "questions": 27,
+          "recallAt5": 0.18518518518518517
+        },
+        "martial-law": {
+          "questions": 4,
+          "recallAt5": 0.25
+        }
+      }
+    },
+    "keywords-stem": {
+      "measuredAt": "2026-12-30",
+      "questions": 43,
+      "recallAt5": 0.6511627906976745,
+      "hitAt1": 0.3488372093023256,
+      "mrr": 0.46395348837209294,
+      "recallByType": {
+        "direct": {
+          "questions": 12,
+          "recallAt5": 1
+        },
+        "everyday": {
+          "questions": 27,
+          "recallAt5": 0.5185185185185185
+        },
+        "martial-law": {
+          "questions": 4,
+          "recallAt5": 0.5
+        }
+      }
+    }
+  },
+  "speed": null,
+  "answers": null
+}

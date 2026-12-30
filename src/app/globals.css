@@ -257,6 +257,12 @@ a {
   gap: 9px;
 }
 
+.topbar__links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
 .topbar__dot {
   width: 7px;
   height: 7px;
@@ -670,7 +676,7 @@ a {
   align-items: center;
   gap: 8px;
   color: #59657a;
-  font-size: 10px;
+  font-size: 13px;
   letter-spacing: .02em;
 }
 
@@ -723,16 +729,14 @@ a {
 }
 
 .sources li strong {
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .sources li small {
-  overflow: hidden;
   margin-top: 3px;
-  color: #8a92a2;
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .sources li svg {
@@ -803,6 +807,170 @@ a {
   30% { opacity: 1; transform: translateY(-3px); }
 }
 
+.quality {
+  width: min(860px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 40px 0 48px;
+}
+
+.quality h1 {
+  margin: 0 0 10px;
+  font-size: 32px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
+.quality h2 {
+  margin: 40px 0 6px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.quality__intro,
+.quality__copy,
+.quality__footnote {
+  max-width: 640px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.quality__footnote {
+  margin-top: 32px;
+  font-size: 13px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+
+.metric {
+  padding: 16px;
+  border: 1px solid #e2e6ee;
+  border-radius: 14px;
+}
+
+.metric dt {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.metric dd {
+  margin: 0;
+}
+
+.metric__value {
+  padding: 8px 0 6px;
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+}
+
+.metric__note,
+.metric__basis {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.metric__basis {
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.unmeasured,
+.metric__value.unmeasured {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.quality__scroll {
+  overflow-x: auto;
+}
+
+.methods {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.methods th,
+.methods td {
+  padding: 11px 12px 11px 0;
+  border-bottom: 1px solid #edf0f5;
+  font-weight: 400;
+  text-align: left;
+}
+
+.methods thead th {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.methods th:first-child {
+  width: 38%;
+}
+
+.methods .unmeasured {
+  font-size: 14px;
+}
+
+.methods__used th {
+  font-weight: 700;
+}
+
+.methods th small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bar__track {
+  flex: 1;
+  height: 12px;
+}
+
+.bar__value {
+  width: 5ch;
+  text-align: right;
+}
+
+.methods th:nth-child(3),
+.methods td:nth-child(3) {
+  width: 72px;
+  padding-right: 0;
+  text-align: right;
+}
+
+.bar__track > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #9fadc9;
+}
+
+.methods__used .bar__track > span {
+  background: var(--blue);
+}
+
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -832,6 +1000,19 @@ a {
   .topbar__project strong,
   .topbar a {
     display: none;
+  }
+
+  .topbar a.topbar__nav {
+    display: flex;
+  }
+
+  .quality {
+    width: calc(100% - 32px);
+    padding: 28px 0 36px;
+  }
+
+  .metrics {
+    grid-template-columns: 1fr;
   }
 
   .topbar__project::after {
