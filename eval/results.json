@@ -106,7 +106,47 @@
       }
     }
   },
-  "speed": null,
-  "answers": null,
-  "followUps": null
+  "speed": {
+    "measuredAt": "2026-12-30",
+    "questions": 20,
+    "embed": {
+      "median": 894,
+      "p95": 1134
+    },
+    "database": {
+      "median": 73,
+      "p95": 122
+    },
+    "search": {
+      "median": 989,
+      "p95": 1293
+    },
+    "answer": {
+      "median": 7531,
+      "p95": 10212,
+      "model": "claude-haiku-5-5"
+    },
+    "total": {
+      "median": 8219,
+      "p95": 10773
+    }
+  },
+  "answers": {
+    "measuredAt": "2026-12-30",
+    "model": "claude-haiku-5-5",
+    "answerable": 43,
+    "citedExpected": 41,
+    "wronglyRefused": 1,
+    "unanswerable": 7,
+    "rightlyRefused": 4,
+    "meanInputTokens": 3552,
+    "meanOutputTokens": 1338,
+    "meanCostUsd": 0.0010241679999999998
+  },
+  "followUps": {
+    "measuredAt": "2026-12-30",
+    "questions": 9,
+    "recallBefore": 0.5555555555555556,
+    "recallAfter": 1
+  }
 }
