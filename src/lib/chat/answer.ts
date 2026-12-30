@@ -53,11 +53,19 @@ export interface AnswerSegment {
   quotes: string[];
 }
 
+export interface Usage {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** null, якщо ціна моделі невідома. */
+  costUsd: number | null;
+}
+
 export interface Answer {
   refused: boolean;
   segments: AnswerSegment[];
   sources: Source[];
-  usage: { model: string; inputTokens: number; outputTokens: number; costUsd: number | null };
+  usage: Usage;
 }
 
 /** Один фрагмент закону = один документ, один абзац = одна одиниця цитування. */
@@ -96,8 +104,7 @@ export function parseAnswer(
   message: Pick<Anthropic.Message, "content" | "stop_reason" | "usage" | "model">,
   hits: SearchHit[],
 ): Answer {
-  const { input_tokens: inputTokens, output_tokens: outputTokens } = message.usage;
-  const usage = { model: message.model, inputTokens, outputTokens, costUsd: cost(message.model, inputTokens, outputTokens) };
+  const usage = usageOf(message);
 
   const sources: Source[] = [];
   const sourceIndex = (hit: SearchHit) => {
@@ -119,6 +126,22 @@ export function parseAnswer(
   const declined = message.stop_reason === "refusal" || segments.some((segment) => segment.text.includes(NO_ANSWER));
   if (declined || sources.length === 0) return { ...REFUSAL, usage };
   return { refused: false, segments, sources, usage };
+}
+
+export function usageOf({ model, usage }: Pick<Anthropic.Message, "model" | "usage">): Usage {
+  const { input_tokens: inputTokens, output_tokens: outputTokens } = usage;
+  return { model, inputTokens, outputTokens, costUsd: cost(model, inputTokens, outputTokens) };
+}
+
+/** Уточнення коштує двох викликів Claude, тож бюджет має бачити обидва. */
+export function addUsage(answer: Usage, extra: Usage | null): Usage {
+  if (!extra) return answer;
+  return {
+    model: answer.model,
+    inputTokens: answer.inputTokens + extra.inputTokens,
+    outputTokens: answer.outputTokens + extra.outputTokens,
+    costUsd: answer.costUsd === null || extra.costUsd === null ? null : answer.costUsd + extra.costUsd,
+  };
 }
 
 function cost(model: string, inputTokens: number, outputTokens: number): number | null {

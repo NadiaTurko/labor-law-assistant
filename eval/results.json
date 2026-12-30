@@ -107,5 +107,6 @@
     }
   },
   "speed": null,
-  "answers": null
+  "answers": null,
+  "followUps": null
 }

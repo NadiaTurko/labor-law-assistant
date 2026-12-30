@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Answer } from "@/lib/chat/answer";
-import { MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
+import { MAX_HISTORY, MAX_HISTORY_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
 
-type Reply = Pick<Answer, "refused" | "segments" | "sources">;
+type Reply = Pick<Answer, "refused" | "segments" | "sources"> & {
+  /** null, якщо відповідь не вдалося записати, тож і оцінити її не можна. */
+  id: string | null;
+  understoodAs: string | null;
+};
 type Turn = { id: number; question: string; reply?: Reply; error?: string };
 
 const EXAMPLES = [
@@ -40,6 +44,16 @@ export function Chat() {
     const trimmed = text.trim();
     if (!trimmed || pending) return;
     const id = nextId.current++;
+    const history = turns.flatMap(({ question, reply }) =>
+      reply
+        ? [{
+            question: reply.understoodAs ?? question,
+            answer: reply.refused
+              ? null
+              : reply.segments.map((segment) => segment.text).join("").slice(0, MAX_HISTORY_ANSWER_LENGTH),
+          }]
+        : [],
+    ).slice(-MAX_HISTORY);
     setTurns((all) => [...all, { id, question: trimmed }]);
     setQuestion("");
 
@@ -48,7 +62,7 @@ export function Chat() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: trimmed }),
+        body: JSON.stringify({ question: trimmed, history }),
       });
       const data = await response.json();
       result = response.ok ? { reply: data } : { error: data.error };
@@ -129,7 +143,11 @@ export function Chat() {
                   <Icon name="spark" />
                 </span>
                 <div className="answer-content">
+                  {turn.reply?.understoodAs && (
+                    <p className="understood">Зрозумів питання так: {turn.reply.understoodAs}</p>
+                  )}
                   {turn.reply && <ReplyView reply={turn.reply} />}
+                  {turn.reply?.id && <Feedback id={turn.reply.id} />}
                   {turn.error && (
                     <p className="answer-error" role="alert">
                       <Icon name="alert" />
@@ -179,11 +197,38 @@ export function Chat() {
           <span>
             <span className="composer__disclaimer">Це не юридична консультація. </span>
             Відповідь може містити неточності. Перевіряйте за текстом закону.
+            {" "}Питання й оцінки зберігаємо, щоб покращувати відповіді, тож не пишіть особистих даних.
           </span>
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </div>
       </form>
     </section>
+  );
+}
+
+function Feedback({ id }: { id: string }) {
+  const [helpful, setHelpful] = useState<boolean | null>(null);
+  const [status, setStatus] = useState("");
+
+  async function rate(value: boolean) {
+    const previous = helpful;
+    setHelpful(value);
+    setStatus("");
+    const ok = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, helpful: value }),
+    }).then((response) => response.ok, () => false);
+    if (!ok) setHelpful(previous);
+    setStatus(ok ? "Дякуємо!" : "Не вдалося зберегти оцінку. Спробуйте ще раз.");
+  }
+
+  return (
+    <div className="feedback">
+      <button type="button" aria-pressed={helpful === true} onClick={() => void rate(true)}>Корисно</button>
+      <button type="button" aria-pressed={helpful === false} onClick={() => void rate(false)}>Не корисно</button>
+      <span role="status">{status}</span>
+    </div>
   );
 }
 

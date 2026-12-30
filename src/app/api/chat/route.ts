@@ -1,7 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { answerQuestion } from "@/lib/chat/answer";
-import { logQuery } from "@/lib/chat/log";
+import { addUsage, answerQuestion } from "@/lib/chat/answer";
+import { parseHistory, toStandalone } from "@/lib/chat/follow-up";
+import { refuseOverLimit, visitorKey } from "@/lib/chat/guard";
 import { MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
+import { logQuery } from "@/lib/chat/log";
 import { getPool } from "@/lib/db/client";
 import { searchByVector } from "@/lib/search/vector";
 import { embed, VoyageError } from "@/lib/search/voyage";
@@ -10,8 +12,8 @@ const failure = (status: number, error: string) => Response.json({ error }, { st
 
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
-  const raw = body && typeof body === "object" && "question" in body ? body.question : null;
-  const question = typeof raw === "string" ? raw.trim() : "";
+  const fields = (body && typeof body === "object" ? body : {}) as { question?: unknown; history?: unknown };
+  const question = typeof fields.question === "string" ? fields.question.trim() : "";
   if (!question) return failure(400, "Напишіть питання.");
   if (question.length > MAX_QUESTION_LENGTH) {
     return failure(400, `Питання задовге: можна до ${MAX_QUESTION_LENGTH} символів.`);
@@ -20,17 +22,30 @@ export async function POST(request: Request) {
   const startedAt = performance.now();
   try {
     const db = getPool();
-    const { embeddings } = await embed([question], { inputType: "query", maxAttempts: 1 });
-    const hits = await searchByVector(db, embeddings[0]);
-    const answer = await answerQuestion(new Anthropic(), question, hits);
+    // Під час розробки (npm run dev) ліміти лише заважали б.
+    if (process.env.NODE_ENV === "production") {
+      const refusal = await refuseOverLimit(db, visitorKey(request.headers));
+      if (refusal) return failure(429, refusal);
+    }
 
-    // Збій логування не має відбирати в людини готову відповідь.
-    await logQuery(db, question, hits, answer, performance.now() - startedAt).catch((error) =>
-      console.error("Не вдалося записати лог:", error),
-    );
+    const client = new Anthropic();
+    const standalone = await toStandalone(client, question, parseHistory(fields.history));
+    const { embeddings } = await embed([standalone.question], { inputType: "query", maxAttempts: 1 });
+    const hits = await searchByVector(db, embeddings[0]);
+    const answer = await answerQuestion(client, standalone.question, hits);
+    const understoodAs = standalone.question === question ? null : standalone.question;
+
+    // Збій логування не має відбирати в людини готову відповідь. Без id просто не буде кнопок оцінки.
+    const id = await logQuery(db, {
+      question, standalone: understoodAs, hits, answer,
+      usage: addUsage(answer.usage, standalone.usage), latencyMs: performance.now() - startedAt,
+    }).catch((error) => {
+      console.error("Не вдалося записати лог:", error);
+      return null;
+    });
 
     const { refused, segments, sources } = answer;
-    return Response.json({ refused, segments, sources });
+    return Response.json({ id, understoodAs, refused, segments, sources });
   } catch (error) {
     console.error(error);
     const rateLimited =

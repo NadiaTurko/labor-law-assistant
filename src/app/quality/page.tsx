@@ -37,7 +37,7 @@ const seconds = (ms: number) => `${number(ms / 1000, ms < 1000 ? 2 : 1)} с`;
 const date = (iso: string) => iso.split("-").reverse().join(".");
 
 export default function Quality() {
-  const { speed, answers } = results;
+  const { speed, answers, followUps } = results;
   const search = results.search[CHAT_METHOD];
 
   return (
@@ -76,6 +76,16 @@ export default function Quality() {
                 value={answers && percent(answers.rightlyRefused / answers.unanswerable)}
                 note="Визнає, що в Кодексі відповіді немає"
                 basis={answers && { questions: answers.unanswerable, measuredAt: answers.measuredAt }}
+              />
+              <Metric
+                name="Уточнювальні питання"
+                value={followUps && percent(followUps.recallAfter)}
+                note={
+                  followUps
+                    ? `Recall@5 з урахуванням розмови, без неї ${percent(followUps.recallBefore)}`
+                    : "Чи знаходить статтю для «а якщо я на випробувальному?»"
+                }
+                basis={followUps}
               />
               <Metric
                 name="Швидкість пошуку"

@@ -48,11 +48,20 @@ export interface AnswersResult {
   meanCostUsd: number | null;
 }
 
+/** Recall@5 на уточнювальних питаннях: як є та після відновлення контексту. */
+export interface FollowUpsResult {
+  measuredAt: string;
+  questions: number;
+  recallBefore: number;
+  recallAfter: number;
+}
+
 /** Останні заміри. Сайт показує саме цей файл, тому його комітимо. */
 export interface EvalResults {
   search: Partial<Record<SearchMethod, SearchResult>>;
   speed: SpeedResult | null;
   answers: AnswersResult | null;
+  followUps: FollowUpsResult | null;
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);

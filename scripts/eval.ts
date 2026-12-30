@@ -1,7 +1,7 @@
 import { withDb } from "../src/lib/db/client";
 import { cached } from "../src/lib/eval/cache";
 import { mean, recall, reciprocalRank } from "../src/lib/eval/metrics";
-import { loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
+import { assertEvidence, loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
 import { saveResults, today, type EvalResults, type SearchResult } from "../src/lib/eval/results";
 import { isSearchMethod, SEARCH_METHODS } from "../src/lib/search/methods";
 import { embed, EMBEDDING_MODEL, rerank, RERANK_MODEL } from "../src/lib/search/voyage";
@@ -39,13 +39,7 @@ const cachedRerank = (question: string, documents: string[]) =>
 const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
 
 await withDb(async (db) => {
-  for (const { id, articles, evidence } of questions) {
-    const { rows } = await db.query(
-      "select 1 from chunks where valid_to is null and unit_key = any($1) and position($2 in content) > 0 limit 1",
-      [articles, evidence],
-    );
-    if (rows.length === 0) throw new Error(`Питання ${id}: уривка немає в статті ${articles.join(", ")}. Закон змінився?`);
-  }
+  await assertEvidence(db, questions);
 
   const summary: Record<string, Record<string, string>> = {};
   const measured: EvalResults["search"] = {};

@@ -1,5 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Answer } from "../src/lib/chat/answer";
+import { refuseOverLimit } from "../src/lib/chat/guard";
+import { logQuery, rateAnswer } from "../src/lib/chat/log";
 import { loadLaw } from "../src/lib/db/load";
 import { migrate } from "../src/lib/db/migrate";
 import { chunkUnits } from "../src/lib/laws/chunk";
@@ -87,5 +91,26 @@ describe.skipIf(!adminUrl)("база даних", () => {
     expect(reversed.map((h) => h.unitKey)).toEqual(["40"]);
 
     await expect(load("2026-01-01", units)).rejects.toThrow("новіша редакція");
+  });
+
+  it("зупиняє відвідувача, що питає зачасто, а решті не заважає", async () => {
+    const replies = [];
+    for (let i = 0; i < 6; i++) replies.push(await refuseOverLimit(db, "a"));
+    expect(replies.slice(0, 5)).toEqual(Array(5).fill(null));
+    expect(replies[5]).toContain("за хвилину");
+    expect(await refuseOverLimit(db, "b")).toBeNull();
+  });
+
+  it("зберігає оцінку й зупиняється на денному бюджеті", async () => {
+    const usage = { model: "claude-haiku-5-5", inputTokens: 1, outputTokens: 1, costUsd: 0.4 };
+    const answer: Answer = { refused: true, segments: [], sources: [], usage };
+    const id = await logQuery(db, { question: "?", standalone: null, hits: [], answer, usage, latencyMs: 1 });
+    expect(await rateAnswer(db, id, false)).toBe(true);
+    expect(await rateAnswer(db, randomUUID(), false)).toBe(false);
+    const { rows } = await db.query("select helpful from query_logs where public_id = $1", [id]);
+    expect(rows).toEqual([{ helpful: false }]);
+
+    expect(await refuseOverLimit(db, "c", 0.5)).toBeNull();
+    expect(await refuseOverLimit(db, "c", 0.4)).toContain("денний ліміт");
   });
 });
