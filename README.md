@@ -4,6 +4,8 @@
 
 A RAG assistant that answers everyday questions about Ukrainian labour law. Every answer cites the exact article of the Labour Code, and when the Code has no answer, the assistant says so instead of guessing.
 
+**[Try the live demo](https://labor-law-assistant-rose.vercel.app)** (in Ukrainian, 10 questions per visitor per day)
+
 ![Start screen of the chat](docs/chat.png)
 
 - **Retrieval chosen by measurement.** On 43 test questions, vector search finds the right article in the top five 95% of the time (MRR 0.85). Hybrid search scored lower, 86%, so it was not adopted.
@@ -39,7 +41,8 @@ RAG-застосунок: людина питає «Скільки днів ві
 - [x] Сторінка із замірами на сайті
 - [x] Гібридний пошук: заміряно, гірший за вектори
 - [ ] Rerank: код готовий, чекає заміру
-- [ ] Закон «Про відпустки», закон № 2136-IX про воєнний стан, автооновлення, деплой
+- [x] [Публічне демо](https://labor-law-assistant-rose.vercel.app) на Vercel
+- [ ] Закон «Про відпустки», закон № 2136-IX про воєнний стан, автооновлення
 
 ## Як це працює
 
