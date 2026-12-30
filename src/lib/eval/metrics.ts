@@ -3,6 +3,14 @@ export function recall(expected: string[], found: string[]): number {
   return expected.filter((key) => found.includes(key)).length / expected.length;
 }
 
+/** Як recall, але статті закону про воєнний стан, що сама відповідає на питання, теж досить. */
+export const questionRecall = (q: { articles: string[]; wartimeArticle?: string }, found: string[]) =>
+  q.wartimeArticle && found.includes(q.wartimeArticle) ? 1 : recall(q.articles, found);
+
+/** Усі статті, кожна з яких є правильним джерелом. */
+export const acceptedArticles = (q: { articles: string[]; wartimeArticle?: string }) =>
+  q.wartimeArticle ? [...q.articles, q.wartimeArticle] : q.articles;
+
 /** 1 — потрібна стаття перша, 0,5 — друга, 0 — її немає. */
 export function reciprocalRank(expected: string[], found: string[]): number {
   const index = found.findIndex((key) => expected.includes(key));

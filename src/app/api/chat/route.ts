@@ -5,7 +5,7 @@ import { refuseOverLimit, visitorKey } from "@/lib/chat/guard";
 import { MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
 import { logQuery } from "@/lib/chat/log";
 import { getPool } from "@/lib/db/client";
-import { searchByVector } from "@/lib/search/vector";
+import { searchForChat } from "@/lib/search/vector";
 import { embed, VoyageError } from "@/lib/search/voyage";
 
 const failure = (status: number, error: string) => Response.json({ error }, { status });
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const client = new Anthropic();
     const standalone = await toStandalone(client, question, parseHistory(fields.history));
     const { embeddings } = await embed([standalone.question], { inputType: "query", maxAttempts: 1 });
-    const hits = await searchByVector(db, embeddings[0]);
+    const hits = await searchForChat(db, embeddings[0]);
     const answer = await answerQuestion(client, standalone.question, hits);
     const understoodAs = standalone.question === question ? null : standalone.question;
 
@@ -44,8 +44,8 @@ export async function POST(request: Request) {
       return null;
     });
 
-    const { refused, segments, sources } = answer;
-    return Response.json({ id, understoodAs, refused, segments, sources });
+    const { refused, partial, segments, sources } = answer;
+    return Response.json({ id, understoodAs, refused, partial, segments, sources });
   } catch (error) {
     console.error(error);
     const rateLimited =

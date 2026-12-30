@@ -75,7 +75,7 @@ export default function Quality() {
               <Metric
                 name="Чесна відмова"
                 value={answers && percent(answers.rightlyRefused / answers.unanswerable)}
-                note="Визнає, що в законах відповіді немає"
+                note={refusalNote(answers?.admittedGap)}
                 basis={answers && { questions: answers.unanswerable, measuredAt: answers.measuredAt }}
               />
               <Metric
@@ -137,7 +137,7 @@ export default function Quality() {
               <Metric
                 name="Чесна відмова"
                 value={people && `${people.rightlyRefused} з ${people.unanswerable}`}
-                note="Визнає, що в законах відповіді немає"
+                note={refusalNote(people?.admittedGap)}
                 basis={people && { questions: people.unanswerable, measuredAt: people.measuredAt }}
               />
             </dl>
@@ -219,6 +219,11 @@ export default function Quality() {
     </Shell>
   );
 }
+
+const refusalNote = (admittedGap = 0) =>
+  admittedGap > 0
+    ? `Визнає, що в законах відповіді немає. Ще ${admittedGap} — навів близьку норму, але сказав, що прямої відповіді немає`
+    : "Визнає, що в законах відповіді немає";
 
 interface MetricProps {
   name: string;

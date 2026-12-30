@@ -12,7 +12,7 @@ import { LAWS } from "../src/lib/laws/registry";
 import { embedPendingChunks } from "../src/lib/search/embed-chunks";
 import { searchByStems } from "../src/lib/search/keywords";
 import { SEARCH_METHODS } from "../src/lib/search/methods";
-import { searchByVector } from "../src/lib/search/vector";
+import { searchByVector, searchForChat } from "../src/lib/search/vector";
 import { EMBEDDING_DIMENSIONS } from "../src/lib/search/voyage";
 
 const adminUrl = process.env.TEST_DATABASE_URL;
@@ -90,6 +90,13 @@ describe.skipIf(!adminUrl)("база даних", () => {
     });
     expect(reversed.map((h) => h.unitKey)).toEqual(["40"]);
 
+    // Закон про воєнний стан чат бачить завжди, навіть коли до питання ближчий Кодекс.
+    await loadLaw(db, LAWS["martial-law"], "2026-01-01", chunkUnits([article("12", "Обмеження."), article("13", "Призупинення.")]));
+    await embedPendingChunks(db, fakeEmbed(calls));
+    const forChat = (await searchForChat(db, vectorFor("відпустка"))).map((h) => `${h.lawSlug}:${h.unitKey}`);
+    expect(forChat[0]).toBe("kzpp:75");
+    expect(forChat.toSorted()).toEqual(["kzpp:40", "kzpp:75", "martial-law:12", "martial-law:13"]);
+
     await expect(load("2026-01-01", units)).rejects.toThrow("новіша редакція");
   });
 
@@ -103,7 +110,7 @@ describe.skipIf(!adminUrl)("база даних", () => {
 
   it("зберігає оцінку й зупиняється на денному бюджеті", async () => {
     const usage = { model: "claude-haiku-5-5", inputTokens: 1, outputTokens: 1, costUsd: 0.4 };
-    const answer: Answer = { refused: true, segments: [], sources: [], usage };
+    const answer: Answer = { refused: true, partial: false, segments: [], sources: [], usage };
     const id = await logQuery(db, { question: "?", standalone: null, hits: [], answer, usage, latencyMs: 1 });
     expect(await rateAnswer(db, id, false)).toBe(true);
     expect(await rateAnswer(db, randomUUID(), false)).toBe(false);

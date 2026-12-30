@@ -8,6 +8,8 @@ export interface EvalQuestion {
   /** direct — словами закону, everyday — як питає людина, refusal — у наших законах відповіді немає. */
   type: "direct" | "everyday" | "martial-law" | "refusal";
   articles: string[];
+  /** Стаття закону про воєнний стан, якої теж досить для відповіді. */
+  wartimeArticle?: string;
   /** Дослівний уривок зі статті, на якому тримається відповідь. */
   evidence: string | null;
 }

@@ -42,6 +42,8 @@ export interface AnswersResult {
   wronglyRefused: number;
   unanswerable: number;
   rightlyRefused: number;
+  /** Не відмовив, але прямо сказав, що точної відповіді немає. */
+  admittedGap?: number;
   meanInputTokens: number;
   meanOutputTokens: number;
   /** null, якщо ціна моделі невідома. */
@@ -66,6 +68,7 @@ export interface PublicResult {
   citedExpected: number;
   unanswerable: number;
   rightlyRefused: number;
+  admittedGap?: number;
 }
 
 /** Останні заміри. Сайт показує саме цей файл, тому його комітимо. */

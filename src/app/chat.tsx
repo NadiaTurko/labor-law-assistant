@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import type { Answer } from "@/lib/chat/answer";
 import { MAX_HISTORY, MAX_HISTORY_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
 
-type Reply = Pick<Answer, "refused" | "segments" | "sources"> & {
+type Reply = Pick<Answer, "refused" | "partial" | "segments" | "sources"> & {
   /** null, якщо відповідь не вдалося записати, тож і оцінити її не можна. */
   id: string | null;
   understoodAs: string | null;
@@ -243,6 +243,9 @@ function ReplyView({ reply }: { reply: Reply }) {
   }
   return (
     <div className="answer">
+      {reply.partial && (
+        <p className="understood">Прямої відповіді в законах, які я маю, немає. Ось найближче з того, що в них є.</p>
+      )}
       <p className="answer-copy">
         {reply.segments.map((segment, i) => (
           <span key={i}>

@@ -1,6 +1,6 @@
 import { withDb } from "../src/lib/db/client";
 import { cached } from "../src/lib/eval/cache";
-import { mean, recall, reciprocalRank } from "../src/lib/eval/metrics";
+import { acceptedArticles, mean, questionRecall, reciprocalRank } from "../src/lib/eval/metrics";
 import { assertEvidence, loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
 import { saveResults, today, type EvalResults, type SearchResult } from "../src/lib/eval/results";
 import { articleRef } from "../src/lib/search/hit";
@@ -51,7 +51,7 @@ await withDb(async (db) => {
         db, question: q.question, limit: TOP, embedQuery, rerank: cachedRerank,
       });
       const found = hits.map(articleRef);
-      scored.push({ ...q, found, recall: recall(q.articles, found), rank: reciprocalRank(q.articles, found) });
+      scored.push({ ...q, found, recall: questionRecall(q, found), rank: reciprocalRank(acceptedArticles(q), found) });
       if (method.endsWith("rerank") && scored.length % 10 === 0) console.log(`  ${method}: ${scored.length} з ${questions.length}`);
     }
 
@@ -81,7 +81,7 @@ await withDb(async (db) => {
 
     console.log(`\n${method}`);
     for (const q of scored.filter((item) => item.recall < 1)) {
-      console.log(`✗ ${q.id}. ${q.question} Треба: ${q.articles.join(", ")}. Знайдено: ${q.found.join(", ") || "нічого"}`);
+      console.log(`✗ ${q.id}. ${q.question} Треба: ${acceptedArticles(q).join(", ")}. Знайдено: ${q.found.join(", ") || "нічого"}`);
     }
   }
   console.log();

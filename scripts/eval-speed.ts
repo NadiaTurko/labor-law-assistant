@@ -4,7 +4,7 @@ import { withDb } from "../src/lib/db/client";
 import { loadQuestions } from "../src/lib/eval/questions";
 import { saveResults, summarize, today, type SpeedResult } from "../src/lib/eval/results";
 import { timed } from "../src/lib/eval/timing";
-import { searchByVector } from "../src/lib/search/vector";
+import { searchForChat } from "../src/lib/search/vector";
 import { embed } from "../src/lib/search/voyage";
 
 const all = await loadQuestions();
@@ -33,7 +33,7 @@ await withDb(async (db) => {
   // Питання одне за одним і окремими запитами, як у чаті.
   const measure = async (question: string) => {
     const embedded = await timed(() => embed([question], { inputType: "query", maxAttempts: 1 }), { onWait });
-    const found = await timed(() => searchByVector(db, embedded.value.embeddings[0]));
+    const found = await timed(() => searchForChat(db, embedded.value.embeddings[0]));
     const answered = client && (await timed(() => answerQuestion(client, question, found.value), { onWait }));
     return { embed: embedded.ms, database: found.ms, answer: answered?.ms };
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median, p95, recall, reciprocalRank } from "../src/lib/eval/metrics";
+import { median, p95, questionRecall, recall, reciprocalRank } from "../src/lib/eval/metrics";
 import { loadPublicQuestions, loadQuestions } from "../src/lib/eval/questions";
 import { timed } from "../src/lib/eval/timing";
 import { VoyageError } from "../src/lib/search/voyage";
@@ -8,6 +8,13 @@ describe("метрики", () => {
   it("recall рахує частку знайдених статей", () => {
     expect(recall(["60-1", "60-2"], ["60-2", "5"])).toBe(0.5);
     expect(recall(["75"], [])).toBe(0);
+  });
+
+  it("статті закону про воєнний стан досить, але її відсутність не є промахом", () => {
+    const question = { articles: ["73"], wartimeArticle: "martial-law:6" };
+    expect(questionRecall(question, ["73"])).toBe(1);
+    expect(questionRecall(question, ["martial-law:6"])).toBe(1);
+    expect(questionRecall(question, ["67"])).toBe(0);
   });
 
   it("reciprocalRank залежить від місця першої потрібної статті", () => {

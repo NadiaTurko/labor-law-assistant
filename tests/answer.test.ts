@@ -31,6 +31,11 @@ describe("parseAnswer", () => {
     expect(answer.usage.costUsd).toBeCloseTo(0.6);
   });
 
+  it("позначку неповної відповіді перетворює на поле, а не показує", () => {
+    const answer = parseAnswer(message([text("НЕПОВНА_ВІДПОВІДЬ\n\n"), text("Є лише близька норма.", 0)]), [hit("75")]);
+    expect(answer).toMatchObject({ refused: false, partial: true, segments: [{ text: "Є лише близька норма." }] });
+  });
+
   it.each([
     ["модель сказала, що відповіді немає", message([text("НЕМАЄ_ВІДПОВІДІ")])],
     ["відповідь без цитат", message([text("Мінімальна зарплата 8000 грн.")])],
