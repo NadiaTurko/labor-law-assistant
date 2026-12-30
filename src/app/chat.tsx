@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Answer } from "@/lib/chat/answer";
 import { MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
 
@@ -8,9 +8,21 @@ type Reply = Pick<Answer, "refused" | "segments" | "sources">;
 type Turn = { id: number; question: string; reply?: Reply; error?: string };
 
 const EXAMPLES = [
-  "Скільки днів відпустки мені належить?",
-  "Світла немає, робота стоїть. Мені заплатять за цей час?",
-  "Чи буде вихідний на День Незалежності?",
+  {
+    icon: "calendar",
+    label: "Відпустка",
+    question: "Скільки днів щорічної відпустки мені належить?",
+  },
+  {
+    icon: "bolt",
+    label: "Простій",
+    question: "Світла немає, робота стоїть. Чи маю я отримати зарплату за цей час?",
+  },
+  {
+    icon: "shield",
+    label: "Звільнення",
+    question: "Чи можуть звільнити працівника під час лікарняного?",
+  },
 ];
 
 export function Chat() {
@@ -21,8 +33,7 @@ export function Chat() {
   const pending = turns.some((turn) => !turn.reply && !turn.error);
 
   useEffect(() => {
-    // Фігурні дужки потрібні: у нових браузерах scrollIntoView повертає Promise, а React чекає функцію.
-    lastTurn.current?.scrollIntoView({ block: "start" });
+    lastTurn.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [turns.length]);
 
   async function ask(text: string) {
@@ -53,65 +64,142 @@ export function Chat() {
   }
 
   return (
-    <>
-      <div className="flex flex-1 flex-col gap-10" aria-live="polite">
-        {turns.length === 0 && (
-          <ul className="flex flex-col items-start gap-2">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => void ask(example)}
-                  className="rounded-lg border border-current/20 px-4 py-2 text-left hover:bg-current/5"
-                >
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {turns.map((turn, i) => (
-          <article
-            key={turn.id}
-            ref={i === turns.length - 1 ? lastTurn : undefined}
-            className="flex scroll-mt-6 flex-col gap-3 last:min-h-[70vh]"
-          >
-            <h2 className="text-lg font-semibold">{turn.question}</h2>
-            {turn.reply && <ReplyView reply={turn.reply} />}
-            {turn.error && <p role="alert" className="text-red-700 dark:text-red-400">{turn.error}</p>}
-            {!turn.reply && !turn.error && <p className="opacity-70">Шукаю в законі…</p>}
-          </article>
-        ))}
+    <section className="chat-panel" aria-label="Чат із асистентом">
+      <div className="chat-panel__header">
+        <div className="chat-title">
+          <span className="chat-title__mark" aria-hidden="true">
+            <Icon name="spark" />
+          </span>
+          <div>
+            <h2>Юридичний асистент</h2>
+            <p>Пошук по Кодексі законів про працю України</p>
+          </div>
+        </div>
+        <span className="status-pill">
+          <span />
+          Онлайн
+        </span>
       </div>
 
-      <form onSubmit={submit} className="sticky bottom-0 flex gap-2 bg-background py-4">
-        <input
-          value={question}
-          onChange={(event) => setQuestion(event.target.value)}
-          maxLength={MAX_QUESTION_LENGTH}
-          aria-label="Ваше питання"
-          placeholder="Запитайте про відпустку, звільнення, зарплату…"
-          className="min-w-0 flex-1 rounded-lg border border-current/30 bg-transparent px-4 py-3"
-        />
-        <button
-          type="submit"
-          disabled={pending || !question.trim()}
-          className="rounded-lg bg-foreground px-5 py-3 font-medium text-background disabled:opacity-40"
-        >
-          Запитати
-        </button>
+      <div className="conversation" aria-live="polite">
+        {turns.length === 0 ? (
+          <div className="welcome">
+            <div className="welcome__icon" aria-hidden="true">
+              <Icon name="balance" />
+            </div>
+            <p className="eyebrow">ПРАЦЕВЛАШТУВАННЯ · ПРАВА · ВІДПОВІДАЛЬНІСТЬ</p>
+            <h1>Питання про трудові права — <span>просто й за законом</span></h1>
+            <p className="welcome__copy">
+              Опишіть ситуацію своїми словами. Асистент знайде норму КЗпП і покаже,
+              на яку статтю спирається відповідь.
+            </p>
+            <div className="suggestions">
+              {EXAMPLES.map((example) => (
+                <button
+                  type="button"
+                  key={example.question}
+                  onClick={() => void ask(example.question)}
+                  className="suggestion"
+                >
+                  <span className="suggestion__icon">
+                    <Icon name={example.icon} />
+                  </span>
+                  <span>
+                    <strong>{example.label}</strong>
+                    <small>{example.question}</small>
+                  </span>
+                  <Icon name="arrow" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          turns.map((turn, i) => (
+            <article
+              key={turn.id}
+              ref={i === turns.length - 1 ? lastTurn : undefined}
+              className="turn"
+            >
+              <div className="question-row">
+                <span className="question-avatar">Ви</span>
+                <div>
+                  <span className="message-label">ВАШЕ ПИТАННЯ</span>
+                  <h3>{turn.question}</h3>
+                </div>
+              </div>
+
+              <div className="answer-row">
+                <span className="answer-avatar" aria-hidden="true">
+                  <Icon name="spark" />
+                </span>
+                <div className="answer-content">
+                  {turn.reply && <ReplyView reply={turn.reply} />}
+                  {turn.error && (
+                    <p className="answer-error" role="alert">
+                      <Icon name="alert" />
+                      {turn.error}
+                    </p>
+                  )}
+                  {!turn.reply && !turn.error && (
+                    <div className="thinking">
+                      <span />
+                      <span />
+                      <span />
+                      Шукаю відповідну норму…
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <form onSubmit={submit} className="composer">
+        <div className="composer__field">
+          <textarea
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void ask(question);
+              }
+            }}
+            maxLength={MAX_QUESTION_LENGTH}
+            rows={1}
+            aria-label="Ваше питання"
+            placeholder="Опишіть свою ситуацію або задайте питання…"
+          />
+          <button
+            type="submit"
+            disabled={pending || !question.trim()}
+            aria-label="Надіслати питання"
+          >
+            <Icon name="send" />
+          </button>
+        </div>
+        <div className="composer__meta">
+          <span>Відповідь може містити неточності. Перевіряйте за текстом закону.</span>
+          <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
+        </div>
       </form>
-    </>
+    </section>
   );
 }
 
 function ReplyView({ reply }: { reply: Reply }) {
   if (reply.refused) {
-    return <p>У Кодексі законів про працю я не знайшов відповіді на це питання. Спробуйте запитати інакше.</p>;
+    return (
+      <div className="refusal">
+        <strong>У КЗпП я не знайшов достатньо підстав для відповіді.</strong>
+        <p>Спробуйте сформулювати питання точніше або уточніть ситуацію.</p>
+      </div>
+    );
   }
   return (
-    <>
-      <p className="leading-7 whitespace-pre-line">
+    <div className="answer">
+      <p className="answer-copy">
         {reply.segments.map((segment, i) => (
           <span key={i}>
             {segment.text}
@@ -123,25 +211,52 @@ function ReplyView({ reply }: { reply: Reply }) {
                 rel="noreferrer"
                 title={segment.quotes.join("\n\n")}
                 aria-label={`Джерело: ${reply.sources[source].label}`}
-                className="ml-0.5 align-super text-xs underline"
+                className="citation"
               >
-                [{source + 1}]
+                {source + 1}
               </a>
             ))}
           </span>
         ))}
       </p>
-      <ol className="flex flex-col gap-1 text-sm">
-        {reply.sources.map((source, i) => (
-          <li key={source.url}>
-            [{i + 1}]{" "}
-            <a href={source.url} target="_blank" rel="noreferrer" className="underline">
-              {source.label}
-            </a>
-            . {source.title}
-          </li>
-        ))}
-      </ol>
-    </>
+      <div className="sources">
+        <div className="sources__title">
+          <Icon name="book" />
+          <strong>Джерела з Кодексу</strong>
+        </div>
+        <ol>
+          {reply.sources.map((source, i) => (
+            <li key={source.url}>
+              <span>{i + 1}</span>
+              <a href={source.url} target="_blank" rel="noreferrer">
+                <strong>{source.label}</strong>
+                <small>{source.title}</small>
+              </a>
+              <Icon name="external" />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function Icon({ name }: { name: string }) {
+  const paths: Record<string, ReactNode> = {
+    spark: <><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></>,
+    balance: <><path d="M12 3v18M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7ZM5 21h14" /><path d="M3 13c0 2 2 3 4 3s4-1 4-3M13 13c0 2 2 3 4 3s4-1 4-3" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
+    bolt: <path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z" />,
+    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
+    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
+    send: <><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></>,
+    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
+    external: <><path d="M15 3h6v6M10 14 21 3M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /></>,
+    alert: <><circle cx="12" cy="12" r="10" /><path d="M12 8v5M12 16h.01" /></>,
+  };
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {paths[name]}
+    </svg>
   );
 }

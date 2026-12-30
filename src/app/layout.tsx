@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Асистент з трудового законодавства",
-  description: "Відповіді на питання про працю з посиланням на статтю закону",
+  title: "Право на праці — асистент із трудового законодавства",
+  description: "RAG-асистент з пошуку норм КЗпП України та посиланнями на первинні джерела",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
