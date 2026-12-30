@@ -3,8 +3,8 @@ import type { Queryable } from "../db/client";
 
 /** Скільки питань дозволено. Кожне коштує грошей, а сайт відкритий для всіх. */
 const PER_VISITOR_MINUTE = 5;
-const PER_VISITOR_DAY = 30;
-const PER_SITE_DAY = 300;
+const PER_VISITOR_DAY = 10;
+const PER_SITE_DAY = 40;
 const DEFAULT_DAILY_BUDGET_USD = 1;
 
 export const dailyBudget = () => {
