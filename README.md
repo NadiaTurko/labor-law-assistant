@@ -14,7 +14,7 @@ A RAG assistant that answers everyday questions about Ukrainian labour law. Ever
 
 **Stack:** TypeScript, Next.js, Postgres with pgvector (Supabase), Voyage embeddings, Claude API. No LangChain.
 
-The test questions were drafted with Claude's help, so the score may be optimistic; independent questions are being added. Answer quality and speed have not been measured yet, and the [quality page](docs/quality.png) says so.
+The test questions were drafted with Claude's help, so the score may be optimistic; independent questions are being added. In the first full run with Claude Haiku 5.5, 41 of 43 answers cited the right article, at about $0.001 per answer. The weak spot is refusing: only 4 of 7 questions outside the Code were declined. Speed has not been measured yet.
 
 This is a learning project, not legal advice. The rest of this README is in Ukrainian.
 
@@ -33,7 +33,8 @@ RAG-застосунок: людина питає «Скільки днів ві
 - [x] 50 тестових питань і замір пошуку за словами
 - [x] Замір векторного пошуку
 - [x] Чат із цитатами на Claude API
-- [ ] Замір відповідей чату, уточнень і швидкості: код готовий, чекає запуску
+- [x] Замір відповідей чату: 95% правильних цитат, 57% правильних відмов
+- [ ] Замір уточнень і швидкості: код готовий, чекає запуску
 - [x] Уточнювальні питання, оцінки відповідей, ліміти для публічного демо
 - [x] Сторінка із замірами на сайті
 - [x] Гібридний пошук: заміряно, гірший за вектори
@@ -103,6 +104,7 @@ npm run dev                  # http://localhost:3000
 npm run eval -- keywords-stem vector hybrid      # кілька методів одразу
 npm run eval -- vector-rerank hybrid-rerank      # повільно без картки у Voyage
 npm run eval:answers       # відповіді чату: точність цитат, чесні відмови, токени й ціна
+npm run eval:answers -- 44 46   # лише показати відповіді на ці питання, без запису
 npm run eval:followups     # уточнювальні питання: пошук без контексту розмови і з ним
 npm run eval:speed         # медіана і p95 пошуку та всієї відповіді на 20 питаннях
 ```
@@ -141,6 +143,20 @@ npm run eval:speed         # медіана і p95 пошуку та всієї 
 Відповіді Voyage зберігаються в `data/cache/`, тож перерваний замір можна просто запустити знову.
 
 Recall@5 показує, як часто потрібна стаття потрапляє в перші п'ять фрагментів, а MRR — наскільки високо вона стоїть.
+
+### Відповіді чату
+
+Перший повний замір, 30.12.2026, Claude Haiku 5.5:
+
+| Що міряємо | Результат |
+|---|---|
+| Цитує правильну статтю | 41 з 43 (95%) |
+| Даремно відмовив | 1 з 43 (2%) |
+| Чесно відмовив | 4 з 7 (57%) |
+| Токени на відповідь | 3552 на вході, 1338 на виході |
+| Вартість відповіді | $0.00102 |
+
+Обидві помилки в цитатах успадковані від пошуку: це ті самі два питання, на яких промахнулися вектори. Слабше місце — відмови: на три питання поза Кодексом чат відповів, спираючись на суміжні статті.
 
 ## Слабкі відповіді
 
