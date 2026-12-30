@@ -38,6 +38,7 @@ const date = (iso: string) => iso.split("-").reverse().join(".");
 
 export default function Quality() {
   const { speed, answers, followUps } = results;
+  const people = results.publicQuestions;
   const search = results.search[CHAT_METHOD];
 
   return (
@@ -47,8 +48,8 @@ export default function Quality() {
           <div className="quality">
             <h1 id="quality-title">Якість у цифрах</h1>
             <p className="quality__intro">
-              Асистента перевіряємо на 50 питаннях: для 43 відомо, яка стаття КЗпП дає відповідь, а на 7 Кодекс
-              не відповідає, і тут правильно відмовити.
+              Асистента перевіряємо на 50 питаннях: для 43 відомо, яка стаття закону дає відповідь, а на 7
+              наші закони не відповідають, і тут правильно відмовити.
             </p>
 
             <h2>Чат зараз</h2>
@@ -74,7 +75,7 @@ export default function Quality() {
               <Metric
                 name="Чесна відмова"
                 value={answers && percent(answers.rightlyRefused / answers.unanswerable)}
-                note="Визнає, що в Кодексі відповіді немає"
+                note="Визнає, що в законах відповіді немає"
                 basis={answers && { questions: answers.unanswerable, measuredAt: answers.measuredAt }}
               />
               <Metric
@@ -112,6 +113,32 @@ export default function Quality() {
                     : "Середня ціна й токени Claude"
                 }
                 basis={answers && { questions: answers.answerable + answers.unanswerable, measuredAt: answers.measuredAt }}
+              />
+            </dl>
+
+            <h2>Питання справжніх людей</h2>
+            <p className="quality__copy">
+              50 питань вище складено для цього проєкту. Ці 12 взято з ситуацій, про які люди запитали юристів на
+              відкритому сайті, тому рахуємо їх окремо. На 4 із них наші закони не відповідають.
+            </p>
+            <dl className="metrics">
+              <Metric
+                name="Попадання пошуку"
+                value={people && `${people.found} з ${people.answerable}`}
+                note="Потрібна стаття є серед перших п'яти"
+                basis={people && { questions: people.answerable, measuredAt: people.measuredAt }}
+              />
+              <Metric
+                name="Правильна цитата"
+                value={people && `${people.citedExpected} з ${people.answerable}`}
+                note="Відповідь посилається на потрібну статтю"
+                basis={people && { questions: people.answerable, measuredAt: people.measuredAt }}
+              />
+              <Metric
+                name="Чесна відмова"
+                value={people && `${people.rightlyRefused} з ${people.unanswerable}`}
+                note="Визнає, що в законах відповіді немає"
+                basis={people && { questions: people.unanswerable, measuredAt: people.measuredAt }}
               />
             </dl>
 

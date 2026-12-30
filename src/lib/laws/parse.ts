@@ -23,6 +23,8 @@ export interface ParsedLaw {
 }
 
 const CHAPTER = /^(глава|розділ)\s+([IVXLC]+(?:-[А-ЯІЇЄҐ])?)\s+(.+)$/i;
+/** У коротких законах прикінцеві положення йдуть без номера розділу. */
+const FINAL_PROVISIONS = /^ПРИКІНЦЕВІ(?: ТА ПЕРЕХІДНІ)? ПОЛОЖЕННЯ$/;
 const ARTICLE = /^Стаття (\d+(?:-\d+)?)\.\s*(.*)$/;
 const REMOVED = /^\{Статт[юя] (\d+(?:-\d+)?) (?:виключен|втратил)/;
 const POINT = /^(\d+(?:-\d+)?)\.\s/;
@@ -31,7 +33,7 @@ const POINT = /^(\d+(?:-\d+)?)\.\s/;
 const EDITOR_MARKS = /^(?:\/\*|\/-)\s*|\s*(?:\*\/|-\/)$/g;
 
 const HISTORY = /із змінами|в редакції|доповнено|виключен|втрати[вл]|внести неможливо/i;
-const LEGAL_EFFECT = /^\{(?:У|Щодо застосування).*воєнного стану|визнано так(?:ою|им), що/i;
+const LEGAL_EFFECT = /^\{(?:У|Щодо застосування).*воєнного стану|визнано так(?:ою|ими?), що/i;
 
 /**
  * Примітки у фігурних дужках бувають двох видів. Історія змін лише засмічує пошук,
@@ -45,7 +47,7 @@ export function isAmendmentHistory(text: string): boolean {
 export function parseLaw(paragraphs: Paragraph[]): ParsedLaw {
   const units: LawUnit[] = [];
   const removed: string[] = [];
-  let chapter: { number: string; kind: string; full: string } | null = null;
+  let chapter: { key: string; name: string; title: string; full: string } | null = null;
   let current: LawUnit | null = null;
 
   const open = (unit: Omit<LawUnit, "chapter" | "paragraphs" | "notes">): LawUnit => {
@@ -62,7 +64,15 @@ export function parseLaw(paragraphs: Paragraph[]): ParsedLaw {
     if (chapterMatch) {
       const kind = chapterMatch[1][0].toUpperCase() + chapterMatch[1].slice(1).toLowerCase();
       const number = chapterMatch[2];
-      chapter = { kind, number, full: `${kind} ${number}. ${chapterMatch[3]}` };
+      const name = `${kind} ${number}`;
+      chapter = { key: number, name, title: chapterMatch[3], full: `${name}. ${chapterMatch[3]}` };
+      current = null;
+      continue;
+    }
+
+    if (FINAL_PROVISIONS.test(text)) {
+      const name = text[0] + text.slice(1).toLowerCase();
+      chapter = { key: "final", name, title: name, full: name };
       current = null;
       continue;
     }
@@ -86,22 +96,21 @@ export function parseLaw(paragraphs: Paragraph[]): ParsedLaw {
       continue;
     }
 
-    // До першої глави йде шапка документа: назва та перелік змін.
-    if (!chapter) continue;
+    // До першої глави чи статті йде шапка: назва та перелік змін. Абзаци без якоря — підпис президента.
+    if ((!chapter && !current) || anchor === null) continue;
 
     // Розділ без статей (прикінцеві положення) ділимо за пунктами.
     const point = text.match(POINT)?.[1];
-    if (!current || (current.kind === "provision" && point)) {
-      const base = `${chapter.kind} ${chapter.number}`;
+    if (chapter && (!current || (current.kind === "provision" && point))) {
       current = open({
         kind: "provision",
-        key: point ? `${chapter.number}.${point}` : chapter.number,
-        label: point ? `${base}, пункт ${point}` : base,
-        title: chapter.full.slice(base.length + 2),
+        key: point ? `${chapter.key}.${point}` : chapter.key,
+        label: point ? `${chapter.name}, пункт ${point}` : chapter.name,
+        title: chapter.title,
         anchor,
       });
     }
-    current.paragraphs.push(text);
+    current?.paragraphs.push(text);
   }
 
   assertUniqueKeys(units);

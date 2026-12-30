@@ -86,7 +86,7 @@ export function Chat() {
           </span>
           <div>
             <h2>Юридичний асистент</h2>
-            <p>Пошук у Кодексі законів про працю України</p>
+            <p>Пошук у трудовому законодавстві України</p>
           </div>
         </div>
       </div>
@@ -100,7 +100,7 @@ export function Chat() {
             <p className="eyebrow">ПРАЦЕВЛАШТУВАННЯ · ПРАВА · ВІДПОВІДАЛЬНІСТЬ</p>
             <h1>Питання про трудові права — <span>просто й за законом</span></h1>
             <p className="welcome__copy">
-              Опишіть ситуацію своїми словами. Асистент знайде норму КЗпП і покаже,
+              Опишіть ситуацію своїми словами. Асистент знайде норму закону і покаже,
               на яку статтю спирається відповідь.
             </p>
             <div className="suggestions">
@@ -236,7 +236,7 @@ function ReplyView({ reply }: { reply: Reply }) {
   if (reply.refused) {
     return (
       <div className="refusal">
-        <strong>У КЗпП я не знайшов достатньо підстав для відповіді.</strong>
+        <strong>У законах, які я маю, немає достатньо підстав для відповіді.</strong>
         <p>Спробуйте сформулювати питання точніше або уточніть ситуацію.</p>
       </div>
     );
@@ -254,7 +254,7 @@ function ReplyView({ reply }: { reply: Reply }) {
                 target="_blank"
                 rel="noreferrer"
                 title={segment.quotes.join("\n\n")}
-                aria-label={`Джерело: ${reply.sources[source].label}`}
+                aria-label={`Джерело: ${reply.sources[source].label}, ${reply.sources[source].lawTitle}`}
                 className="citation"
               >
                 {source + 1}

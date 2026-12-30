@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/NadiaTurko/labor-law-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/NadiaTurko/labor-law-assistant/actions/workflows/ci.yml)
 
-A RAG assistant that answers everyday questions about Ukrainian labour law. Every answer cites the exact article of the Labour Code, and when the Code has no answer, the assistant says so instead of guessing.
+A RAG assistant that answers everyday questions about Ukrainian labour law. It covers the Labour Code and the wartime labour law (No. 2136-IX). Every answer cites the exact article, and when these laws have no answer, the assistant says so instead of guessing.
 
 **[Try the live demo](https://labor-law-assistant-rose.vercel.app)** (in Ukrainian, 10 questions per visitor per day)
 
@@ -16,7 +16,7 @@ A RAG assistant that answers everyday questions about Ukrainian labour law. Ever
 
 **Stack:** TypeScript, Next.js, Postgres with pgvector (Supabase), Voyage embeddings, Claude API. No LangChain.
 
-The test questions were drafted with Claude's help, so the score may be optimistic; independent questions are being added. In the first full run with Claude Haiku 5.5, 41 of 43 answers cited the right article, at about $0.001 per answer. The weak spot is refusing: only 4 of 7 questions outside the Code were declined. Speed has not been measured yet.
+All scores above and below were measured on the Labour Code alone, before the wartime law was added. The 50 test questions were drafted with Claude's help, so the score may be optimistic. A separate set of 12 is based on situations real people asked lawyers about on a public site; it was fixed before any search was run on it and has not been scored yet. In the first full run with Claude Haiku 5.5, 41 of 43 answers cited the right article, at about $0.001 per answer. The weak spot is refusing: only 4 of 7 questions outside the Code were declined. Speed has not been measured yet.
 
 This is a learning project, not legal advice. The rest of this README is in Ukrainian.
 
@@ -42,7 +42,9 @@ RAG-застосунок: людина питає «Скільки днів ві
 - [x] Гібридний пошук: заміряно, гірший за вектори
 - [ ] Rerank: код готовий, чекає заміру
 - [x] [Публічне демо](https://labor-law-assistant-rose.vercel.app) на Vercel
-- [ ] Закон «Про відпустки», закон № 2136-IX про воєнний стан, автооновлення
+- [x] Закон № 2136-IX про трудові відносини під час воєнного стану
+- [ ] Замір із двома законами й на питаннях справжніх людей: код готовий, чекає запуску
+- [ ] Закон «Про відпустки», автооновлення
 
 ## Як це працює
 
@@ -67,6 +69,7 @@ zakon.rada.gov.ua → fetch → parse → chunk → Postgres (+ pgvector) → em
 - **Немає цитати — немає відповіді.** Якщо Claude не послався на жодну статтю, чат показує відмову, а не текст моделі.
 - **Цитата вказує на абзац.** Кожен фрагмент передаємо окремим документом, а кожен його абзац окремим блоком, тож посилання веде до конкретної статті.
 - **Уточнення спершу стає повним питанням.** «А якщо я на випробувальному?» без контексту нічого не знаходить, тому Claude переписує його за трьома останніми питаннями. Чат показує, як зрозумів, щоб помилку було видно.
+- **Два закони, одна відповідь.** Під час воєнного стану закон № 2136-IX важливіший за КЗпП, тому чат бачить назву закону біля кожного фрагмента, а під відповіддю стоїть і стаття, і закон.
 - **Дата воєнного стану** зберігається в `MARTIAL_LAW_UNTIL`. Після кожного продовження її треба оновити.
 - **Одна стаття = один фрагмент.** Довгі статті діляться лише між абзацами. Якщо межа припадає на перелік, його вступ повторюється, щоб «4) прогулу» не лишилося без «може бути розірваний лише у випадках».
 - **Примітки Ради бувають двох видів.** Історія змін іде в окреме поле `notes`, бо засмічує пошук. А «У період дії воєнного стану не застосовуються норми…» та рішення Конституційного Суду лишаються в тексті, бо змінюють відповідь.
@@ -86,10 +89,12 @@ docker run -d --name labor-law-db -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e 
 npm install
 cp .env.example .env.local   # впишіть DATABASE_URL, VOYAGE_API_KEY, ANTHROPIC_API_KEY
 
-# збережіть сторінку КЗпП як data/raw/kzpp.html, див. нижче
-npm run laws:parse           # → data/parsed/kzpp.json
+# збережіть сторінки законів у data/raw/, див. нижче
+npm run laws:parse                   # КЗпП → data/parsed/kzpp.json
+npm run laws:parse -- martial-law    # закон № 2136-IX
 npm run db:migrate
 npm run db:load
+npm run db:load -- martial-law
 npm run db:embed             # вектори; якщо перервали, запустіть ще раз
 
 npm run search -- "скільки днів відпустки мені належить"
@@ -97,22 +102,29 @@ npm run search -- "скільки днів відпустки мені нале�
 npm run dev                  # http://localhost:3000
 ```
 
-**Де взяти КЗпП.** Відкрийте [текст для друку](https://zakon.rada.gov.ua/laws/show/322-08/print) у браузері, натисніть Cmd+S (Ctrl+S), виберіть «лише HTML» і збережіть як `data/raw/kzpp.html`. Команда `npm run laws:fetch` робить те саме автоматично, але сайт Ради може відхилити скрипт захистом від ботів. Для автооновлення доведеться знайти дозволене джерело, найперше перевірити портал відкритих даних Ради.
+**Де взяти закони.** Відкрийте текст для друку [КЗпП](https://zakon.rada.gov.ua/laws/show/322-08/print) і [закону № 2136-IX](https://zakon.rada.gov.ua/laws/show/2136-20/print) у браузері, натисніть Cmd+S (Ctrl+S), виберіть «лише HTML» і збережіть як `data/raw/kzpp.html` і `data/raw/martial-law.html`. Команда `npm run laws:fetch` робить те саме автоматично, але сайт Ради може відхилити скрипт захистом від ботів. Для автооновлення доведеться знайти дозволене джерело, найперше перевірити портал відкритих даних Ради.
 
 ## Замір якості
 
-У `eval/questions.json` 50 питань: 43 із правильними статтями та дослівним уривком із них і 7, на які КЗпП не відповідає (для перевірки відмов чату). Перед заміром скрипт звіряє, що кожен уривок досі є в чинному тексті.
+У `eval/questions.json` 50 питань: 43 із правильними статтями та дослівним уривком із них і 7, на які наші закони не відповідають (для перевірки відмов чату). Перед заміром скрипт звіряє, що кожен уривок досі є в чинному тексті.
 
 ```bash
 npm run eval -- keywords-stem vector hybrid      # кілька методів одразу
 npm run eval -- vector-rerank hybrid-rerank      # повільно без картки у Voyage
 npm run eval:answers       # відповіді чату: точність цитат, чесні відмови, токени й ціна
 npm run eval:answers -- 44 46   # лише показати відповіді на ці питання, без запису
+npm run eval:public        # 12 питань справжніх людей, рахуємо окремо
 npm run eval:followups     # уточнювальні питання: пошук без контексту розмови і з ним
 npm run eval:speed         # медіана і p95 пошуку та всієї відповіді на 20 питаннях
 ```
 
 Кожна команда записує результат у `eval/results.json`, а сторінка `/quality` показує його на сайті. Щоб числа з'явилися в репозиторії, закомітьте цей файл. Чого ще не міряли, там позначено «Ще не заміряно».
+
+**Питання справжніх людей** лежать окремо, в `eval/public-questions.json`. Ми взяли 12 ситуацій, про які люди запитали юристів на [uristy.ua](https://uristy.ua/ua/questions/labour-law) у грудні 2026 року: найновіші, без повторів, скарг і питань про кілька тем одразу. Кожне переказано коротко, без особистих даних, з посиланням на джерело. 8 мають відповідь у наших законах, 4 ні. Набір зафіксовано до першого пошуку на ньому.
+
+**Номери статей** у наборах: `40` — це КЗпП, `martial-law:12` — закон № 2136-IX. Коли додали другий закон, у 7 із 50 питань правильною стала ще й стаття з нього (10, 14, 23 і 40–43), бо вона прямо відповідає на питання. Це зроблено до нового заміру.
+
+Усі числа нижче отримано, коли в базі був лише КЗпП.
 
 Швидкість міряємо так, як працює чат: питання одне за одним, з мережею. Очікування через ліміти API у час не входять, бо вони говорять про тариф, а не про систему. Без `ANTHROPIC_API_KEY` скрипт міряє лише пошук.
 

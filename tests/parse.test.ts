@@ -59,6 +59,25 @@ describe("parseLaw", () => {
   });
 });
 
+describe("короткий закон без розділів", () => {
+  const law = parseLaw(extractLawPage(readFileSync("tests/fixtures/martial-law-excerpt.html")).paragraphs);
+
+  it("бере статті й прикінцеві положення без номера розділу", () => {
+    expect(law.units.map((u) => [u.key, u.label])).toEqual([
+      ["9", "Стаття 9"],
+      ["12", "Стаття 12"],
+      ["final.1", "Прикінцеві положення, пункт 1"],
+      ["final.3", "Прикінцеві положення, пункт 3"],
+    ]);
+    expect(law.units[0].chapter).toBeNull();
+  });
+
+  it("лишає в тексті рішення Конституційного Суду й відкидає підпис", () => {
+    expect(law.units[1].paragraphs[1]).toMatch(/^\{Припис другого речення.*визнано таким, що не відповідає/);
+    expect(law.units.at(-1)!.paragraphs.at(-1)).toMatch(/^частини четвертої статті 13/);
+  });
+});
+
 describe("isAmendmentHistory", () => {
   it.each([
     ["{Стаття 80 із змінами, внесеними згідно із Законом № 2010-IX від 26.01.2022}", true],

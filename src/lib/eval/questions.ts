@@ -5,7 +5,7 @@ import type { Queryable } from "../db/client";
 export interface EvalQuestion {
   id: number;
   question: string;
-  /** direct — словами закону, everyday — як питає людина, refusal — у КЗпП відповіді немає. */
+  /** direct — словами закону, everyday — як питає людина, refusal — у наших законах відповіді немає. */
   type: "direct" | "everyday" | "martial-law" | "refusal";
   articles: string[];
   /** Дослівний уривок зі статті, на якому тримається відповідь. */

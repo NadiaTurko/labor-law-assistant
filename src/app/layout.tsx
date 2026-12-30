@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Право на праці — асистент із трудового законодавства",
-  description: "RAG-асистент з пошуку норм КЗпП України та посиланнями на первинні джерела",
+  description: "RAG-асистент з пошуку норм трудового законодавства України та посиланнями на первинні джерела",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

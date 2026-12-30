@@ -41,7 +41,7 @@ export async function toStandalone(
   if (history.length === 0) return { question, usage: null };
 
   const conversation = history
-    .map((turn) => `Питання: ${turn.question}\nВідповідь: ${turn.answer ?? "у Кодексі відповіді не знайдено"}`)
+    .map((turn) => `Питання: ${turn.question}\nВідповідь: ${turn.answer ?? "у законах відповіді не знайдено"}`)
     .join("\n\n");
   const message = await client.messages.create({
     model: chatModel(),
