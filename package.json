@@ -17,6 +17,7 @@
     "search": "tsx --env-file-if-exists=.env.local scripts/search.ts",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval.ts",
     "eval:speed": "tsx --env-file-if-exists=.env.local scripts/eval-speed.ts",
+    "eval:public": "tsx --env-file-if-exists=.env.local scripts/eval-public.ts",
     "eval:followups": "tsx --env-file-if-exists=.env.local scripts/eval-followups.ts",
     "feedback": "tsx --env-file-if-exists=.env.local scripts/feedback.ts",
     "eval:answers": "tsx --env-file-if-exists=.env.local scripts/eval-answers.ts"

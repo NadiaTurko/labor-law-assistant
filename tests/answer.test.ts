@@ -4,7 +4,7 @@ import { MARTIAL_LAW_UNTIL, parseAnswer, systemPrompt, toDocument } from "../src
 import type { SearchHit } from "../src/lib/search/hit";
 
 const hit = (unitKey: string, chunkId = unitKey): SearchHit => ({
-  chunkId, unitKey, lawTitle: "КЗпП", label: `Стаття ${unitKey}`, title: "Назва",
+  chunkId, unitKey, lawSlug: "kzpp", lawTitle: "КЗпП", label: `Стаття ${unitKey}`, title: "Назва",
   content: "Перший абзац.\nДругий абзац.", url: `https://example.test/#${unitKey}`,
 });
 

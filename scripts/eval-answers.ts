@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { answerQuestion, chatModel, type Answer } from "../src/lib/chat/answer";
 import { withDb } from "../src/lib/db/client";
+import { answerText } from "../src/lib/eval/answer-text";
 import { mean } from "../src/lib/eval/metrics";
 import { loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
 import { saveResults, today, type AnswersResult } from "../src/lib/eval/results";
-import type { SearchHit } from "../src/lib/search/hit";
+import { articleRef, type SearchHit } from "../src/lib/search/hit";
 import { searchByVector } from "../src/lib/search/vector";
 import { embed } from "../src/lib/search/voyage";
 
@@ -35,11 +36,6 @@ for (let i = 0; i < questions.length; i += CONCURRENCY) {
   console.log(`${results.length} з ${questions.length}`);
 }
 
-const answerText = ({ refused, segments, sources }: Answer) =>
-  refused
-    ? "відмова"
-    : segments.map((s) => s.text + s.sources.map((i) => ` [ст. ${sources[i].unitKey}]`).join("")).join("");
-
 if (ids.length > 0) {
   for (const { question, answer } of results) {
     console.log(`\n${question.id}. ${question.question} (треба: ${question.articles.join(", ") || "відмова"})\n${answerText(answer)}`);
@@ -50,7 +46,7 @@ if (ids.length > 0) {
 const answerable = results.filter(({ question }) => question.type !== "refusal");
 const unanswerable = results.filter(({ question }) => question.type === "refusal");
 const citesExpected = ({ question, answer }: (typeof results)[number]) =>
-  answer.sources.some((source) => question.articles.includes(source.unitKey));
+  answer.sources.some((source) => question.articles.includes(articleRef(source)));
 
 const costs = results.flatMap(({ answer }) => answer.usage.costUsd ?? []);
 const summary: AnswersResult = {
@@ -80,7 +76,7 @@ for (const result of results) {
   const { question, answer } = result;
   const ok = question.type === "refusal" ? answer.refused : citesExpected(result);
   if (ok) continue;
-  const got = answer.refused ? "відмова" : `цитує ${answer.sources.map((s) => s.unitKey).join(", ")}`;
+  const got = answer.refused ? "відмова" : `цитує ${answer.sources.map(articleRef).join(", ")}`;
   console.log(`✗ ${question.id}. ${question.question} Треба: ${question.articles.join(", ") || "відмова"}. Маємо: ${got}`);
   if (!answer.refused) console.log(`  ${answerText(answer)}`);
 }

@@ -15,6 +15,15 @@ export interface EvalQuestion {
 export const loadQuestions = async (): Promise<EvalQuestion[]> =>
   JSON.parse(await readFile("eval/questions.json", "utf8"));
 
+/** Ситуація, про яку справжня людина запитала юриста на відкритому сайті. */
+export interface PublicQuestion extends EvalQuestion {
+  askedAt: string;
+  source: string;
+}
+
+export const loadPublicQuestions = async (): Promise<PublicQuestion[]> =>
+  JSON.parse(await readFile("eval/public-questions.json", "utf8"));
+
 export interface FollowUp {
   history: PastTurn[];
   question: string;
@@ -32,7 +41,10 @@ export async function assertEvidence(
 ) {
   for (const { question, articles, evidence } of items) {
     const { rows } = await db.query(
-      "select 1 from chunks where valid_to is null and unit_key = any($1) and position($2 in content) > 0 limit 1",
+      `select 1 from chunks c join laws l on l.id = c.law_id
+       where c.valid_to is null and position($2 in c.content) > 0
+         and case l.slug when 'kzpp' then c.unit_key else l.slug || ':' || c.unit_key end = any($1)
+       limit 1`,
       [articles, evidence],
     );
     if (rows.length === 0) throw new Error(`«${question}»: уривка немає в статті ${articles.join(", ")}. Закон змінився?`);

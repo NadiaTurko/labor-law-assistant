@@ -4,6 +4,7 @@ import { withDb } from "../src/lib/db/client";
 import { mean, recall } from "../src/lib/eval/metrics";
 import { assertEvidence, loadFollowUps } from "../src/lib/eval/questions";
 import { saveResults, today } from "../src/lib/eval/results";
+import { articleRef } from "../src/lib/search/hit";
 import { searchByVector } from "../src/lib/search/vector";
 import { embed } from "../src/lib/search/voyage";
 
@@ -18,7 +19,7 @@ const { embeddings } = await embed(texts, { inputType: "query" });
 await withDb(async (db) => {
   await assertEvidence(db, items);
   const recallAt = async (articles: string[], embedding: number[]) =>
-    recall(articles, (await searchByVector(db, embedding, 5)).map((hit) => hit.unitKey));
+    recall(articles, (await searchByVector(db, embedding, 5)).map(articleRef));
 
   const before: number[] = [];
   const after: number[] = [];

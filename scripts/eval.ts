@@ -3,6 +3,7 @@ import { cached } from "../src/lib/eval/cache";
 import { mean, recall, reciprocalRank } from "../src/lib/eval/metrics";
 import { assertEvidence, loadQuestions, type EvalQuestion } from "../src/lib/eval/questions";
 import { saveResults, today, type EvalResults, type SearchResult } from "../src/lib/eval/results";
+import { articleRef } from "../src/lib/search/hit";
 import { isSearchMethod, SEARCH_METHODS } from "../src/lib/search/methods";
 import { embed, EMBEDDING_MODEL, rerank, RERANK_MODEL } from "../src/lib/search/voyage";
 
@@ -49,7 +50,7 @@ await withDb(async (db) => {
       const hits = await SEARCH_METHODS[method]({
         db, question: q.question, limit: TOP, embedQuery, rerank: cachedRerank,
       });
-      const found = hits.map((hit) => hit.unitKey);
+      const found = hits.map(articleRef);
       scored.push({ ...q, found, recall: recall(q.articles, found), rank: reciprocalRank(q.articles, found) });
       if (method.endsWith("rerank") && scored.length % 10 === 0) console.log(`  ${method}: ${scored.length} з ${questions.length}`);
     }

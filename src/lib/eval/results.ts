@@ -56,12 +56,25 @@ export interface FollowUpsResult {
   recallAfter: number;
 }
 
+/** Питання з відкритих консультацій: їх придумали не ми. */
+export interface PublicResult {
+  measuredAt: string;
+  model: string;
+  answerable: number;
+  /** Скільки разів серед перших п'яти була хоча б одна потрібна стаття. */
+  found: number;
+  citedExpected: number;
+  unanswerable: number;
+  rightlyRefused: number;
+}
+
 /** Останні заміри. Сайт показує саме цей файл, тому його комітимо. */
 export interface EvalResults {
   search: Partial<Record<SearchMethod, SearchResult>>;
   speed: SpeedResult | null;
   answers: AnswersResult | null;
   followUps: FollowUpsResult | null;
+  publicQuestions?: PublicResult;
 }
 
 export const today = () => new Date().toISOString().slice(0, 10);

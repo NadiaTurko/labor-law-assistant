@@ -14,6 +14,12 @@ export const LAWS: Record<string, LawSource> = {
     number: "322-VIII",
     title: "Кодекс законів про працю України",
   },
+  "martial-law": {
+    slug: "martial-law",
+    radaId: "2136-20",
+    number: "2136-IX",
+    title: "Закон «Про організацію трудових відносин в умовах воєнного стану»",
+  },
 };
 
 export function getLaw(slug: string): LawSource {

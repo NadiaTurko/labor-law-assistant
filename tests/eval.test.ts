@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { median, p95, recall, reciprocalRank } from "../src/lib/eval/metrics";
-import { loadQuestions } from "../src/lib/eval/questions";
+import { loadPublicQuestions, loadQuestions } from "../src/lib/eval/questions";
 import { timed } from "../src/lib/eval/timing";
 import { VoyageError } from "../src/lib/search/voyage";
 
@@ -24,8 +24,8 @@ describe("метрики", () => {
   });
 });
 
-it("набір питань узгоджений", async () => {
-  const questions = await loadQuestions();
+it.each([["власні", loadQuestions], ["публічні", loadPublicQuestions]])("набір питань узгоджений: %s", async (_, load) => {
+  const questions = await load();
   expect(new Set(questions.map((q) => q.question)).size).toBe(questions.length);
   for (const q of questions) {
     expect(q.articles.length > 0, `питання ${q.id}`).toBe(q.type !== "refusal");

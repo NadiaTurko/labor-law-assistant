@@ -266,7 +266,7 @@ function ReplyView({ reply }: { reply: Reply }) {
       <div className="sources">
         <div className="sources__title">
           <Icon name="book" />
-          <strong>Джерела з Кодексу</strong>
+          <strong>Джерела</strong>
         </div>
         <ol>
           {reply.sources.map((source, i) => (
@@ -275,6 +275,7 @@ function ReplyView({ reply }: { reply: Reply }) {
               <a href={source.url} target="_blank" rel="noreferrer">
                 <strong>{source.label}</strong>
                 <small>{source.title}</small>
+                <small>{source.lawTitle}</small>
               </a>
               <Icon name="external" />
             </li>

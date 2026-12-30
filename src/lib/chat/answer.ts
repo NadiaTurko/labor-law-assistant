@@ -41,6 +41,7 @@ export const systemPrompt = (today = new Date().toISOString().slice(0, 10)) => `
 export interface Source {
   label: string;
   title: string;
+  lawSlug: string;
   lawTitle: string;
   url: string;
   unitKey: string;
@@ -108,10 +109,10 @@ export function parseAnswer(
 
   const sources: Source[] = [];
   const sourceIndex = (hit: SearchHit) => {
-    const existing = sources.findIndex((source) => source.unitKey === hit.unitKey && source.lawTitle === hit.lawTitle);
+    const existing = sources.findIndex((source) => source.unitKey === hit.unitKey && source.lawSlug === hit.lawSlug);
     if (existing !== -1) return existing;
-    const { label, title, lawTitle, url, unitKey } = hit;
-    return sources.push({ label, title, lawTitle, url, unitKey }) - 1;
+    const { label, title, lawSlug, lawTitle, url, unitKey } = hit;
+    return sources.push({ label, title, lawSlug, lawTitle, url, unitKey }) - 1;
   };
 
   const segments = message.content
