@@ -348,26 +348,6 @@ a {
   font-size: 10px;
 }
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 10px;
-  border: 1px solid #dceee6;
-  border-radius: 999px;
-  color: #448268;
-  font-size: 10px;
-  font-weight: 700;
-  background: #f3faf7;
-}
-
-.status-pill > span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #48a77f;
-}
-
 .conversation {
   min-height: 0;
   flex: 1;
@@ -490,17 +470,13 @@ a {
 
 .suggestion strong {
   margin-bottom: 5px;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .suggestion small {
-  display: -webkit-box;
-  overflow: hidden;
-  color: #7c8598;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 13px;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .composer {
@@ -577,8 +553,14 @@ a {
   justify-content: space-between;
   gap: 20px;
   padding: 8px 3px 0;
-  color: #98a0af;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Бічна панель із застереженням зникає на вузьких екранах, тому тут воно з'являється під полем. */
+.composer__disclaimer {
+  display: none;
 }
 
 .turn {
@@ -830,6 +812,10 @@ a {
     display: none;
   }
 
+  .composer__disclaimer {
+    display: inline;
+  }
+
   .main-area {
     height: 100dvh;
     padding: 0 16px 16px;
@@ -867,10 +853,6 @@ a {
     display: none;
   }
 
-  .status-pill {
-    padding: 6px 8px;
-  }
-
   .welcome {
     width: calc(100% - 32px);
     padding: 34px 0;
@@ -895,12 +877,6 @@ a {
 
   .composer {
     padding: 10px 10px 12px;
-  }
-
-  .composer__meta span:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .turn {

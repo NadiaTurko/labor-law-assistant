@@ -21,7 +21,7 @@ const EXAMPLES = [
   {
     icon: "shield",
     label: "Звільнення",
-    question: "Чи можуть звільнити працівника під час лікарняного?",
+    question: "Коли мають віддати всі гроші після звільнення?",
   },
 ];
 
@@ -72,13 +72,9 @@ export function Chat() {
           </span>
           <div>
             <h2>Юридичний асистент</h2>
-            <p>Пошук по Кодексі законів про працю України</p>
+            <p>Пошук у Кодексі законів про працю України</p>
           </div>
         </div>
-        <span className="status-pill">
-          <span />
-          Онлайн
-        </span>
       </div>
 
       <div className="conversation" aria-live="polite">
@@ -180,7 +176,10 @@ export function Chat() {
           </button>
         </div>
         <div className="composer__meta">
-          <span>Відповідь може містити неточності. Перевіряйте за текстом закону.</span>
+          <span>
+            <span className="composer__disclaimer">Це не юридична консультація. </span>
+            Відповідь може містити неточності. Перевіряйте за текстом закону.
+          </span>
           <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
         </div>
       </form>
