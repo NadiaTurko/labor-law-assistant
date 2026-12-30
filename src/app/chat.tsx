@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Answer } from "@/lib/chat/answer";
 import { MAX_HISTORY, MAX_HISTORY_ANSWER_LENGTH, MAX_QUESTION_LENGTH } from "@/lib/chat/limits";
+import { Scales } from "./scales";
 
 type Reply = Pick<Answer, "refused" | "partial" | "segments" | "sources"> & {
   /** null, якщо відповідь не вдалося записати, тож і оцінити її не можна. */
@@ -13,17 +14,14 @@ type Turn = { id: number; question: string; reply?: Reply; error?: string };
 
 const EXAMPLES = [
   {
-    icon: "calendar",
     label: "Відпустка",
     question: "Скільки днів щорічної відпустки мені належить?",
   },
   {
-    icon: "bolt",
     label: "Простій",
     question: "Світла немає, робота стоїть. Чи маю я отримати зарплату за цей час?",
   },
   {
-    icon: "shield",
     label: "Звільнення",
     question: "Коли мають віддати всі гроші після звільнення?",
   },
@@ -79,30 +77,19 @@ export function Chat() {
 
   return (
     <section className="chat-panel" aria-label="Чат із асистентом">
-      <div className="chat-panel__header">
-        <div className="chat-title">
-          <span className="chat-title__mark" aria-hidden="true">
-            <Icon name="spark" />
-          </span>
-          <div>
-            <h2>Юридичний асистент</h2>
-            <p>Пошук у трудовому законодавстві України</p>
-          </div>
-        </div>
-      </div>
-
       <div className="conversation" aria-live="polite">
         {turns.length === 0 ? (
           <div className="welcome">
-            <div className="welcome__icon" aria-hidden="true">
-              <Icon name="balance" />
+            <div className="welcome__hero">
+              <div>
+                <h1>На роботі ви теж маєте права</h1>
+                <p className="welcome__copy">
+                  Опишіть ситуацію своїми словами. Асистент знайде норму закону і покаже,
+                  на яку статтю спирається відповідь.
+                </p>
+              </div>
+              <Scales />
             </div>
-            <p className="eyebrow">ПРАЦЕВЛАШТУВАННЯ · ПРАВА · ВІДПОВІДАЛЬНІСТЬ</p>
-            <h1>Питання про трудові права — <span>просто й за законом</span></h1>
-            <p className="welcome__copy">
-              Опишіть ситуацію своїми словами. Асистент знайде норму закону і покаже,
-              на яку статтю спирається відповідь.
-            </p>
             <div className="suggestions">
               {EXAMPLES.map((example) => (
                 <button
@@ -111,14 +98,8 @@ export function Chat() {
                   onClick={() => void ask(example.question)}
                   className="suggestion"
                 >
-                  <span className="suggestion__icon">
-                    <Icon name={example.icon} />
-                  </span>
-                  <span>
-                    <strong>{example.label}</strong>
-                    <small>{example.question}</small>
-                  </span>
-                  <Icon name="arrow" />
+                  <strong>{example.label}</strong>
+                  <span>{example.question}</span>
                 </button>
               ))}
             </div>
@@ -130,39 +111,30 @@ export function Chat() {
               ref={i === turns.length - 1 ? lastTurn : undefined}
               className="turn"
             >
-              <div className="question-row">
-                <span className="question-avatar">Ви</span>
-                <div>
-                  <span className="message-label">ВАШЕ ПИТАННЯ</span>
-                  <h3>{turn.question}</h3>
-                </div>
-              </div>
-
-              <div className="answer-row">
-                <span className="answer-avatar" aria-hidden="true">
-                  <Icon name="spark" />
-                </span>
-                <div className="answer-content">
-                  {turn.reply?.understoodAs && (
-                    <p className="understood">Зрозумів питання так: {turn.reply.understoodAs}</p>
-                  )}
-                  {turn.reply && <ReplyView reply={turn.reply} />}
-                  {turn.reply?.id && <Feedback id={turn.reply.id} />}
-                  {turn.error && (
-                    <p className="answer-error" role="alert">
-                      <Icon name="alert" />
-                      {turn.error}
-                    </p>
-                  )}
-                  {!turn.reply && !turn.error && (
-                    <div className="thinking">
-                      <span />
-                      <span />
-                      <span />
-                      Шукаю відповідну норму…
-                    </div>
-                  )}
-                </div>
+              <h2 className="question">
+                <span className="sr-only">Ваше питання: </span>
+                {turn.question}
+              </h2>
+              <div className="answer-content">
+                {turn.reply?.understoodAs && (
+                  <p className="understood">Зрозумів питання так: {turn.reply.understoodAs}</p>
+                )}
+                {turn.reply && <ReplyView reply={turn.reply} />}
+                {turn.reply?.id && <Feedback id={turn.reply.id} />}
+                {turn.error && (
+                  <p className="answer-error" role="alert">
+                    <Icon name="alert" />
+                    {turn.error}
+                  </p>
+                )}
+                {!turn.reply && !turn.error && (
+                  <div className="thinking">
+                    <span />
+                    <span />
+                    <span />
+                    Шукаю відповідну норму…
+                  </div>
+                )}
               </div>
             </article>
           ))
@@ -183,7 +155,7 @@ export function Chat() {
             maxLength={MAX_QUESTION_LENGTH}
             rows={1}
             aria-label="Ваше питання"
-            placeholder="Опишіть свою ситуацію або задайте питання…"
+            placeholder="Опишіть свою ситуацію"
           />
           <button
             type="submit"
@@ -199,7 +171,7 @@ export function Chat() {
             Відповідь може містити неточності. Перевіряйте за текстом закону.
             {" "}Питання й оцінки зберігаємо, щоб покращувати відповіді, тож не пишіть особистих даних.
           </span>
-          <span>{question.length}/{MAX_QUESTION_LENGTH}</span>
+          {question && <span>{question.length}/{MAX_QUESTION_LENGTH}</span>}
         </div>
       </form>
     </section>
@@ -268,7 +240,6 @@ function ReplyView({ reply }: { reply: Reply }) {
       </p>
       <div className="sources">
         <div className="sources__title">
-          <Icon name="book" />
           <strong>Джерела</strong>
         </div>
         <ol>
@@ -291,14 +262,7 @@ function ReplyView({ reply }: { reply: Reply }) {
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
-    spark: <><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z" /><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z" /></>,
-    balance: <><path d="M12 3v18M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7ZM5 21h14" /><path d="M3 13c0 2 2 3 4 3s4-1 4-3M13 13c0 2 2 3 4 3s4-1 4-3" /></>,
-    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
-    bolt: <path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z" />,
-    shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
-    arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
     send: <><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></>,
-    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" /></>,
     external: <><path d="M15 3h6v6M10 14 21 3M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /></>,
     alert: <><circle cx="12" cy="12" r="10" /><path d="M12 8v5M12 16h.01" /></>,
   };

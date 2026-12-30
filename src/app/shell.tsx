@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+const PROFILE = { name: "NadiaTurko", url: "https://github.com/NadiaTurko" };
+
 interface ShellProps {
   title: string;
   nav: { href: "/" | "/quality"; label: string };
@@ -13,61 +15,47 @@ export function Shell({ title, nav, children }: ShellProps) {
     <main className="app-shell">
       <aside className="sidebar">
         <Link className="brand" href="/" aria-label="Право на праці — головна">
-          <span className="brand__mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M12 3v18M5 6h14M7 6l-4 7h8L7 6Zm10 0-4 7h8l-4-7ZM5 21h14" />
-            </svg>
-          </span>
-          <span>
-            <strong>Право на праці</strong>
-            <small>Інтелектуальний помічник</small>
-          </span>
+          Право<br />на праці
         </Link>
+        <p className="sidebar__intro">
+          Навчальний RAG-проєкт. Шукає за змістом у текстах трудового законодавства України
+          і показує статтю, на яку спирається.
+        </p>
 
-        <div className="sidebar__intro">
-          <span className="eyebrow">НАВЧАЛЬНИЙ RAG-ПРОЄКТ</span>
-          <h2>Закон зрозумілою мовою</h2>
-          <p>
-            Семантичний пошук по текстах трудового законодавства України.
-            Кожна відповідь має посилання на первинне джерело.
-          </p>
-        </div>
+        <ol className="pipeline">
+          <li><strong>Розуміє запит</strong><span>Питання людською мовою</span></li>
+          <li><strong>Шукає норму</strong><span>Пошук за змістом</span></li>
+          <li><strong>Підтверджує джерелом</strong><span>Цитата зі статті закону</span></li>
+        </ol>
 
-        <div className="pipeline">
-          <div className="pipeline__label">ЯК ПРАЦЮЄ ПОШУК</div>
-          <ol>
-            <li><span>01</span><div><strong>Розуміємо запит</strong><small>Питання людською мовою</small></div></li>
-            <li><span>02</span><div><strong>Шукаємо норму</strong><small>Пошук за змістом</small></div></li>
-            <li><span>03</span><div><strong>Підтверджуємо джерелом</strong><small>Цитата зі статті закону</small></div></li>
-          </ol>
-        </div>
-
-        <div className="sidebar__footer">
-          <span className="disclaimer-icon">i</span>
-          <p>
-            Це навчальний асистент, а не юридична консультація.
-            Для складних випадків звертайтеся до фахівця.
-          </p>
-        </div>
+        <p className="sidebar__footer">
+          Це навчальний асистент, а не юридична консультація.
+          Для складних випадків звертайтеся до фахівця.
+        </p>
       </aside>
 
       <div className="main-area">
         <header className="topbar">
-          <div className="topbar__project">
-            <span className="topbar__dot" />
-            <span>Трудове право України</span>
-            <span className="topbar__divider">/</span>
-            <strong>{title}</strong>
-          </div>
-          <div className="topbar__links">
-            <Link className="topbar__nav" href={nav.href}>{nav.label}</Link>
-            <a href="https://zakon.rada.gov.ua/laws/show/322-08" target="_blank" rel="noreferrer">
-              Відкрити текст КЗпП
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M15 3h6v6M10 14 21 3M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" />
-              </svg>
+          <strong className="topbar__title">{title}</strong>
+          <Link className="topbar__brand" href="/">Право на праці</Link>
+          <nav className="topbar__links" aria-label="Посилання">
+            <Link href={nav.href}>{nav.label}</Link>
+            <a className="topbar__law" href="https://zakon.rada.gov.ua/laws/show/322-08" target="_blank" rel="noreferrer">
+              Текст КЗпП
             </a>
-          </div>
+            <a
+              className="profile"
+              href={PROFILE.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${PROFILE.name} на GitHub`}
+            >
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+              </svg>
+              <span>{PROFILE.name}</span>
+            </a>
+          </nav>
         </header>
         {children}
       </div>
