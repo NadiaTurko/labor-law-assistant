@@ -8,7 +8,7 @@ A RAG assistant that answers everyday questions about Ukrainian labour law. It c
 
 ![Start screen of the chat](docs/chat.png)
 
-- **Retrieval chosen by measurement.** On 43 test questions, vector search finds the right article in the top five 95% of the time (MRR 0.85). Hybrid search scored lower, 86%, so it was not adopted.
+- **Retrieval chosen by measurement.** On 43 test questions, vector search finds the right article in the top five 98% of the time (MRR 0.86). Hybrid search scored lower, 88%, so it was not adopted.
 - **No citation, no answer.** Claude must quote the law through the Citations API. A reply without a citation is shown as a refusal.
 - **Follow-up questions.** "And if I'm on probation?" is rewritten into a full question before the search.
 - **Versioned law.** A new revision closes outdated passages and keeps the old ones. Wartime suspensions stay in the text, because they change the answer.
@@ -16,7 +16,7 @@ A RAG assistant that answers everyday questions about Ukrainian labour law. It c
 
 **Stack:** TypeScript, Next.js, Postgres with pgvector (Supabase), Voyage embeddings, Claude API. No LangChain.
 
-All scores above and below were measured on the Labour Code alone, before the wartime law was added. The 50 test questions were drafted with Claude's help, so the score may be optimistic. A separate set of 12 is based on situations real people asked lawyers about on a public site; it was fixed before any search was run on it and has not been scored yet. In the first full run with Claude Haiku 5.5, 41 of 43 answers cited the right article, at about $0.001 per answer. The weak spot is refusing: only 4 of 7 questions outside the Code were declined. Speed has not been measured yet.
+Search scores cover both laws. The answer scores below are from the first run, on the Labour Code alone, before the wartime law was added. The 50 test questions were drafted with Claude's help, so the score may be optimistic. A separate set of 12 is based on situations real people asked lawyers about on a public site; it was fixed before any search was run on it and has not been scored yet. In the first full run with Claude Haiku 5.5, 41 of 43 answers cited the right article, at about $0.001 per answer. The weak spot is refusing: only 4 of 7 questions outside the Code were declined. Speed has not been measured yet.
 
 This is a learning project, not legal advice. The rest of this README is in Ukrainian.
 
@@ -125,17 +125,17 @@ npm run eval:speed         # медіана і p95 пошуку та всієї 
 
 **Номери статей** у наборах: `40` — це КЗпП, `martial-law:12` — закон № 2136-IX. Коли додали другий закон, у 7 із 50 питань правильною стала ще й стаття з нього (10, 14, 23 і 40–43, поле `wartimeArticle`), бо вона прямо відповідає на питання. Досить знайти будь-яку з двох. Нову статтю пошук знаходить і там, де стару пропускав (питання 14), тож пряме порівняння зі старими числами трохи на користь нових.
 
-Усі числа нижче отримано, коли в базі був лише КЗпП.
+Числа пошуку нижче отримано на обох законах. Відповіді чату в таблиці далі заміряно раніше, коли в базі був лише КЗпП.
 
 Швидкість міряємо так, як працює чат: питання одне за одним, з мережею. Очікування через ліміти API у час не входять, бо вони говорять про тариф, а не про систему. Без `ANTHROPIC_API_KEY` скрипт міряє лише пошук.
 
 | Метод | Recall@5 | MRR |
 |---|---|---|
 | Слова, мають збігтися всі | 5% | 0,05 |
-| Слова, досить одного | 28% | 0,21 |
-| Початок слова + вага рідкісних слів | 65% | 0,46 |
-| **Вектори, voyage-4** | **95%** | **0,85** |
-| Гібридний: слова + вектори (RRF) | 86% | 0,66 |
+| Слова, досить одного | 28% | 0,20 |
+| Початок слова + вага рідкісних слів | 65% | 0,45 |
+| **Вектори, voyage-4** | **98%** | **0,86** |
+| Гібридний: слова + вектори (RRF) | 88% | 0,67 |
 | Вектори + rerank-3 | ще не міряли | |
 | Гібридний + rerank-3 | ще не міряли | |
 
@@ -144,15 +144,14 @@ npm run eval:speed         # медіана і p95 пошуку та всієї 
 | Питання | Слова, досить одного | Вектори |
 |---|---|---|
 | Словами закону (12) | 50% | 100% |
-| Як питають люди (27) | 19% | 93% |
+| Як питають люди (27) | 19% | 96% |
 | Відповідь змінює воєнний стан (4) | 25% | 100% |
 
-Вектори промахнулися двічі:
+Вектори промахнулися один раз, на питанні **«Скільки грошей мають виплатити при скороченні?»** Стаття 44 не вживає слова «скорочення», а посилається на «пункт 1 статті 40».
 
-- **«Чи можуть мене звільнити, поки я на лікарняному?»** Потрібна норма захована в останній частині довгої статті 40.
-- **«Скільки грошей мають виплатити при скороченні?»** Стаття 44 не вживає слова «скорочення», а посилається на «пункт 1 статті 40».
+У першому замірі, лише на КЗпП, був ще один промах: **«Чи можуть мене звільнити, поки я на лікарняному?»** Потрібна норма захована в останній частині довгої статті 40. Тепер на це питання відповідає і стаття 5 закону про воєнний стан, і її пошук знаходить.
 
-**Гібридний пошук погіршив результат**, тому чат працює на чистих векторах. RRF дає обом спискам однакову вагу, а слова тут значно слабші: вони не виправили жодного з двох промахів векторів і додали чотири нові. Наприклад, на «Чи буде вихідний на День Незалежності?» статті зі словом «вихідний» витіснили потрібну статтю 73 про святкові дні.
+**Гібридний пошук погіршив результат**, тому чат працює на чистих векторах. RRF дає обом спискам однакову вагу, а слова тут значно слабші: вони не виправили промаху векторів і додали чотири нові. Наприклад, на «Чи буде вихідний на День Незалежності?» статті зі словом «вихідний» витіснили потрібну статтю 73 про святкові дні.
 
 Третій рядок таблиці обійшовся без жодної моделі: «відпустки» й «відпустка» зведено до «відпус», а рідкісним словам надано більшу вагу. Довжину початку слова (5, 6 або 7 літер) порівняно на цих самих питаннях; Recall@5 щоразу був 65%, тож узято середнє значення.
 
@@ -172,7 +171,7 @@ Recall@5 показує, як часто потрібна стаття потр�
 | Токени на відповідь | 3552 на вході, 1338 на виході |
 | Вартість відповіді | $0.00102 |
 
-Обидві помилки в цитатах успадковані від пошуку: це ті самі два питання, на яких промахнулися вектори. Слабше місце — відмови: на три питання поза Кодексом чат відповів, спираючись на суміжні статті.
+Обидві помилки в цитатах успадковані від пошуку: це ті самі два питання, на яких вектори промахнулися в першому замірі. Слабше місце — відмови: на три питання поза Кодексом чат відповів, спираючись на суміжні статті.
 
 ## Слабкі відповіді
 

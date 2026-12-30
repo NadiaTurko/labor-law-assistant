@@ -3,28 +3,28 @@
     "vector": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.8953488372093024,
+      "recallAt5": 0.9767441860465116,
       "hitAt1": 0.7906976744186046,
       "mrr": 0.8562015503875968,
       "recallByType": {
         "direct": {
           "questions": 12,
-          "recallAt5": 0.9583333333333334
+          "recallAt5": 1
         },
         "everyday": {
           "questions": 27,
-          "recallAt5": 0.9259259259259259
+          "recallAt5": 0.9629629629629629
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.5
+          "recallAt5": 1
         }
       }
     },
     "hybrid": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.8488372093023255,
+      "recallAt5": 0.8837209302325582,
       "hitAt1": 0.5581395348837209,
       "mrr": 0.6728682170542636,
       "recallByType": {
@@ -38,7 +38,7 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.375
+          "recallAt5": 0.75
         }
       }
     },
@@ -66,7 +66,7 @@
     "keywords-any": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.26744186046511625,
+      "recallAt5": 0.27906976744186046,
       "hitAt1": 0.13953488372093023,
       "mrr": 0.19573643410852712,
       "recallByType": {
@@ -80,14 +80,14 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.125
+          "recallAt5": 0.25
         }
       }
     },
     "keywords-stem": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.627906976744186,
+      "recallAt5": 0.6511627906976745,
       "hitAt1": 0.32558139534883723,
       "mrr": 0.4503875968992248,
       "recallByType": {
@@ -101,7 +101,7 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.25
+          "recallAt5": 0.5
         }
       }
     }

@@ -42,7 +42,7 @@ export default function Quality() {
   const search = results.search[CHAT_METHOD];
 
   return (
-    <Shell title="Якість у цифрах" nav={{ href: "/", label: "До чату" }}>
+    <Shell nav={{ href: "/", label: "До чату" }}>
       <section className="chat-panel" aria-labelledby="quality-title">
         <div className="conversation">
           <div className="quality">
@@ -143,7 +143,7 @@ export default function Quality() {
             </dl>
 
             <h2>Порівняння методів пошуку</h2>
-            <p className="quality__copy">Усі методи відповідають на ті самі питання. Синім виділено той, що працює в чаті.</p>
+            <p className="quality__copy">Усі методи відповідають на ті самі питання. Зеленим виділено той, що працює в чаті.</p>
             <div className="quality__scroll">
               <table className="methods">
                 <thead>
