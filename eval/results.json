@@ -1,15 +1,15 @@
 {
   "search": {
     "vector": {
-      "measuredAt": "2026-12-29",
+      "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.9534883720930233,
-      "hitAt1": null,
-      "mrr": 0.85,
+      "recallAt5": 0.8953488372093024,
+      "hitAt1": 0.7906976744186046,
+      "mrr": 0.8562015503875968,
       "recallByType": {
         "direct": {
           "questions": 12,
-          "recallAt5": 1
+          "recallAt5": 0.9583333333333334
         },
         "everyday": {
           "questions": 27,
@@ -17,16 +17,16 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 1
+          "recallAt5": 0.5
         }
       }
     },
     "hybrid": {
-      "measuredAt": "2026-12-29",
+      "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.8604651162790697,
-      "hitAt1": null,
-      "mrr": 0.66,
+      "recallAt5": 0.8488372093023255,
+      "hitAt1": 0.5581395348837209,
+      "mrr": 0.6728682170542636,
       "recallByType": {
         "direct": {
           "questions": 12,
@@ -38,7 +38,7 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.5
+          "recallAt5": 0.375
         }
       }
     },
@@ -66,9 +66,9 @@
     "keywords-any": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.27906976744186046,
-      "hitAt1": 0.16279069767441862,
-      "mrr": 0.20930232558139536,
+      "recallAt5": 0.26744186046511625,
+      "hitAt1": 0.13953488372093023,
+      "mrr": 0.19573643410852712,
       "recallByType": {
         "direct": {
           "questions": 12,
@@ -80,16 +80,16 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.25
+          "recallAt5": 0.125
         }
       }
     },
     "keywords-stem": {
       "measuredAt": "2026-12-30",
       "questions": 43,
-      "recallAt5": 0.6511627906976745,
-      "hitAt1": 0.3488372093023256,
-      "mrr": 0.46395348837209294,
+      "recallAt5": 0.627906976744186,
+      "hitAt1": 0.32558139534883723,
+      "mrr": 0.4503875968992248,
       "recallByType": {
         "direct": {
           "questions": 12,
@@ -101,7 +101,7 @@
         },
         "martial-law": {
           "questions": 4,
-          "recallAt5": 0.5
+          "recallAt5": 0.25
         }
       }
     }
@@ -110,25 +110,25 @@
     "measuredAt": "2026-12-30",
     "questions": 20,
     "embed": {
-      "median": 894,
-      "p95": 1134
+      "median": 777,
+      "p95": 928
     },
     "database": {
-      "median": 73,
-      "p95": 122
+      "median": 60,
+      "p95": 137
     },
     "search": {
-      "median": 989,
-      "p95": 1293
+      "median": 833,
+      "p95": 1056
     },
     "answer": {
-      "median": 7531,
-      "p95": 10212,
+      "median": 8110,
+      "p95": 9801,
       "model": "claude-haiku-5-5"
     },
     "total": {
-      "median": 8219,
-      "p95": 10773
+      "median": 8785,
+      "p95": 10292
     }
   },
   "answers": {
@@ -136,17 +136,26 @@
     "model": "claude-haiku-5-5",
     "answerable": 43,
     "citedExpected": 41,
-    "wronglyRefused": 1,
+    "wronglyRefused": 0,
     "unanswerable": 7,
     "rightlyRefused": 4,
-    "meanInputTokens": 3552,
-    "meanOutputTokens": 1338,
-    "meanCostUsd": 0.0010241679999999998
+    "meanInputTokens": 3697,
+    "meanOutputTokens": 1478,
+    "meanCostUsd": 0.0011086899999999998
   },
   "followUps": {
     "measuredAt": "2026-12-30",
     "questions": 9,
     "recallBefore": 0.5555555555555556,
     "recallAfter": 1
+  },
+  "publicQuestions": {
+    "measuredAt": "2026-12-30",
+    "model": "claude-haiku-5-5",
+    "answerable": 8,
+    "found": 7,
+    "citedExpected": 7,
+    "unanswerable": 4,
+    "rightlyRefused": 3
   }
 }
